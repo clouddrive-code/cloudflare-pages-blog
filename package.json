@@ -12,7 +12,8 @@
     "verify": "npm test && npm run build && npm run check",
     "test:integration": "node tools/integration.mjs",
     "dev": "npm run build && wrangler pages dev public --port 8788 --compatibility-date 2025-04-01 --d1 DB",
-    "deploy": "npm run build && wrangler pages deploy public"
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:pages": "npm run build && wrangler pages deploy public"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
@@ -44,5 +45,21 @@
   },
   "bugs": {
     "url": "https://github.com/clouddrive-code/cloudflare-pages-blog/issues"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_PASSWORD": {
+        "description": "Admin password (at least 16 characters)"
+      },
+      "SESSION_SECRET": {
+        "description": "Session signing secret (at least 32 random characters)"
+      },
+      "TURNSTILE_SITE_KEY": {
+        "description": "Optional Turnstile site key for the guestbook"
+      },
+      "TURNSTILE_SECRET_KEY": {
+        "description": "Optional Turnstile secret key for the guestbook"
+      }
+    }
   }
 }

@@ -29,6 +29,12 @@
 
 这是单管理员项目，不是多用户 CMS。Markdown 支持原始 HTML，仅可导入可信内容；上传图片的链接公开，即使文章是草稿。
 
+## 一键部署
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/clouddrive-code/cloudflare-pages-blog)
+
+点击按钮，Cloudflare 会把仓库复制到你的 GitHub 账号，自动创建 D1 数据库与 R2 存储桶，提示填写管理员密码与会话密钥（Turnstile 为可选），构建并部署。部署完成后在 Cloudflare 控制台绑定自己的域名即可。也可以继续使用下面的 Pages 直接上传 / Git 集成方式。
+
 ## 部署前准备
 
 - Cloudflare 账号及一个 Pages 项目、一个 D1 数据库；**不需要 GitHub 或 R2**。
@@ -190,6 +196,7 @@ npm run test:integration # 本地 D1/R2 集成测试
 ## 致谢
 
 - [freedns.me](https://freedns.me)：提供域名服务。
+- [Wallhaven](https://wallhaven.cc)：博客网站背景壁纸（[wallhaven-yqkyyx](https://w.wallhaven.cc/full/yq/wallhaven-yqkyyx.jpg)）。
 - [Cloudflare](https://www.cloudflare.com)：Pages、D1、R2、Workers AI 与 Turnstile 等基础设施。
 - [marked](https://github.com/markedjs/marked)：Markdown 解析。
 - [highlight.js](https://github.com/highlightjs/highlight.js)：代码语法高亮。

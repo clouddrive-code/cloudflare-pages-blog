@@ -1,7 +1,5 @@
-# 仅供本地开发。请改为独立的随机值，不要用于线上。
-ADMIN_PASSWORD=local-example-password-change-this
-SESSION_SECRET=local-example-session-secret-change-this-to-random-12345
-# 留言功能的 Turnstile 正式密钥；本地调试请用 Cloudflare 官方测试密钥
-TURNSTILE_SITE_KEY=
-TURNSTILE_SECRET_KEY=
-# Automatic translation requires an AI binding in Pages; local AI access uses a Cloudflare account.
+# Secrets prompted during one-click deploy. Use long random values; never reuse examples.
+ADMIN_PASSWORD= # Admin password, at least 16 characters
+SESSION_SECRET= # Session signing secret, at least 32 random characters
+TURNSTILE_SITE_KEY= # Optional: Cloudflare Turnstile site key for the guestbook
+TURNSTILE_SECRET_KEY= # Optional: Cloudflare Turnstile secret key for the guestbook

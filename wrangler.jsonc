@@ -1,0 +1,35 @@
+{
+  // One-click deploy: https://deploy.workers.cloudflare.com/?url=https://github.com/clouddrive-code/cloudflare-pages-blog
+  // Cloudflare provisions the D1 database and R2 bucket below and replaces placeholder ids.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudflare-pages-blog",
+  "main": "public/_worker.js",
+  "compatibility_date": "2025-04-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cloudflare-pages-blog-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "cloudflare-pages-blog-media"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "AI_DAILY_LIMIT": "100"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

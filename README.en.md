@@ -190,6 +190,7 @@ Automated tests and local emulators do not replace production verification. Afte
 ## Acknowledgements
 
 - [freedns.me](https://freedns.me) for providing the domain service.
+- [Wallhaven](https://wallhaven.cc) for the blog background wallpaper ([wallhaven-yqkyyx](https://w.wallhaven.cc/full/yq/wallhaven-yqkyyx.jpg)).
 - [Cloudflare](https://www.cloudflare.com) for Pages, D1, R2, Workers AI and Turnstile infrastructure.
 - [marked](https://github.com/markedjs/marked) for Markdown parsing.
 - [highlight.js](https://github.com/highlightjs/highlight.js) for syntax highlighting.
@@ -221,3 +222,9 @@ Navigation looks up existing translations for the destination, waiting at most a
 | Tron | `TUgimJHWz7bpVF9J8wha7n6QtQD3TsioY1` |
 
 > Always double-check the network and address before sending; assets sent on the wrong network cannot be recovered.
+
+## One-click deploy
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/clouddrive-code/cloudflare-pages-blog)
+
+Cloudflare copies this repository to your GitHub account, provisions the D1 database and R2 bucket, prompts for the admin password and session secret (Turnstile is optional), then builds and deploys. Add your own domain in the Cloudflare dashboard afterwards. The Pages Direct Upload / Git integration options below also remain available.
