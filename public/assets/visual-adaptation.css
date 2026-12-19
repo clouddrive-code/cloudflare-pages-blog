@@ -1,0 +1,52 @@
+/* These rules intentionally load after the selected theme. They adapt generated
+   artwork, icon frames and optional background photographs to that theme. */
+.generated-cover,.generated-cover.cover-0 {background:var(--surface-2);color:var(--text)}
+.generated-cover.cover-1 {background:color-mix(in srgb,var(--surface-2) 90%,var(--accent));color:var(--text)}
+.generated-cover.cover-2 {background:color-mix(in srgb,var(--surface-2) 94%,var(--green));color:var(--text)}
+.generated-cover.cover-3 {background:color-mix(in srgb,var(--surface-2) 95%,var(--text));color:var(--text)}
+/* Keep recognisable icons intact: no forced white background, crop or border. */
+.link-icon {background:var(--surface-2);color:var(--text);box-shadow:none;}
+.link-icon img {display:block;position:absolute;inset:0;width:100%;height:100%;padding:5px;object-fit:contain;background:transparent;}
+.link-icon.has-icon > span {visibility:hidden;}
+
+/* A solid theme-coloured veil and reading surfaces avoid light text on bright
+   pixels and dark text on dark pixels. No blur, filter or gradients. */
+.custom-background {background-image:none!important;}
+.custom-background::before {content:'';position:absolute;inset:var(--background-inset,0px);filter:blur(var(--background-blur,0px));background-image:var(--background-photo);background-position:center;background-size:cover;background-repeat:no-repeat;opacity:var(--background-opacity,0.2);pointer-events:none;}
+.custom-background::after {content:'';position:absolute;inset:0;background:var(--bg);opacity:.78;pointer-events:none;}
+.has-custom-background .site-header {background:var(--bg)!important;}
+.has-custom-background .nav.open {background:var(--bg);}
+@supports (background:color-mix(in srgb,red,transparent)) {
+ .has-custom-background .site-header {background:color-mix(in srgb,var(--bg) 94%,transparent)!important;}
+ .has-custom-background .post-card,
+ .has-custom-background .post-card.no-cover,
+ .has-custom-background .link-card,
+ .has-custom-background .guest-form,
+ .has-custom-background .post-nav a {background:color-mix(in srgb,var(--surface) 92%,transparent);}
+ .has-custom-background .post-card:hover,
+ .has-custom-background .post-card.no-cover:hover,
+ .has-custom-background .link-card:hover {background:color-mix(in srgb,var(--surface) 97%,transparent);}
+ .has-custom-background .search-box input,
+ .has-custom-background .guest-form .input {background:color-mix(in srgb,var(--bg) 96%,transparent);}
+}
+
+/* Theme styles can turn transparent, flush-left article rows into reading
+   surfaces when a background is enabled. Keep their text comfortably inset,
+   including themes already installed in D1, without changing image placement. */
+.post-card .body,.post-card.no-cover .body {padding-inline:22px;min-width:0;}
+@media (max-width:720px) {
+ /* Two-column theme cards become too narrow at phone widths; stack the
+    artwork and text instead, while retaining each theme's own colours. */
+ .post-card,.post-card.no-cover {display:flex;flex-direction:column;align-items:stretch;}
+ .post-card .thumb,.post-card.no-cover .thumb {height:auto;min-height:0;aspect-ratio:1.8;}
+ .post-card .body,.post-card.no-cover .body {padding-inline:18px;}
+}
+
+/* Non-blocking feedback while the old page remains visible during navigation. */
+.navigation-progress {position:fixed;z-index:10000;top:0;left:0;right:0;height:2px;opacity:0;pointer-events:none;transition:opacity .16s ease;}
+.navigation-progress.is-visible {opacity:1;}
+.navigation-progress span {display:block;width:0;height:100%;background:var(--accent);}
+.navigation-progress.is-loading span {width:78%;transition:width 1.1s cubic-bezier(.18,.65,.25,1);}
+.navigation-progress.is-complete span {width:94%;transition:width .2s ease;}
+.navigation-status {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media (prefers-reduced-motion:reduce){.navigation-progress,.navigation-progress span {transition:none!important;}}
