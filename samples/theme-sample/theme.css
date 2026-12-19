@@ -1,0 +1,4 @@
+/* A CSS-only theme; it never touches posts or the admin. */
+:root { --bg:#f4f7fa; --surface:#f4f7fa; --surface-2:#e3ebf1; --text:#213440; --muted:#596e7b; --accent:#366b88; --green:#356477; }
+html[data-theme="dark"] { --bg:#15232c; --surface:#15232c; --surface-2:#213743; --text:#edf4f7; --muted:#b3c9d4; --accent:#8fc8e3; --green:#a3cedd; }
+.post-card { border-bottom-width:2px; }
