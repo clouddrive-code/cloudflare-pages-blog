@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include passwords, tokens, private content, or security exploit details. Use private vulnerability reporting for security issues.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce and expected behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, Node version, deployment method and environment
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant redacted logs or screenshots
