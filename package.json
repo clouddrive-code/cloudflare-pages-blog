@@ -25,7 +25,7 @@
     "fflate": "0.8.3",
     "highlight.js": "11.11.1",
     "marked": "15.0.12",
-    "qrcode-generator": "1.4.4"
+    "qrcode-generator": "2.0.4"
   },
   "license": "MIT",
   "description": "Single-admin personal blog for Cloudflare Pages + D1, with Markdown publishing, themes, guestbook and optional Workers AI translation.",
