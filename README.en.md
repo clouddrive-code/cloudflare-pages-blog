@@ -1,5 +1,6 @@
 # Personal Blog · Cloudflare Pages + D1
 
+[![CI](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml/badge.svg)](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [中文](README.md) · [Project structure](docs/PROJECT_STRUCTURE.md) · [Theming](docs/THEMING.md) · [Architecture and data](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 A single-admin personal blog running on Cloudflare Pages, with D1 for articles and site data. Live style demo: [notebook.kz.ci](https://notebook.kz.ci). Publish Markdown from the web dashboard without redeploying for each post. Deploy by direct upload, Git integration, or Wrangler.
@@ -184,3 +185,18 @@ Thanks to [freedns.me](https://freedns.me) for providing the domain service.
 [MIT License](LICENSE). Third-party licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Navigation looks up existing translations for the destination, waiting at most about 0.8 seconds before continuing on a slow connection. The loading bar is an activity indicator, not a download percentage. The site remains multi-page; browsers without view transitions fall back to normal navigation.
+
+## Contact & Support
+
+- **Contact the developer**: [alexkunde2001@outlook.com](mailto:alexkunde2001@outlook.com)
+- If this project helps you, consider sponsoring the developer to support ongoing maintenance:
+
+| Network | Address |
+| --- | --- |
+| Ethereum | `0xab6a74B217D0F1A35c46dcfa5298cE0edB8676dD` |
+| Polygon | `0xab6a74B217D0F1A35c46dcfa5298cE0edB8676dD` |
+| Bitcoin | `bc1qhn4m5674pkrapty3m9euycf63vvrc25828wdk0` |
+| Solana | `37zrfoYkB6RLjmKHdvgHhZmRQs62NCiTq6gnHdPhCGy6` |
+| Tron | `TUgimJHWz7bpVF9J8wha7n6QtQD3TsioY1` |
+
+> Always double-check the network and address before sending; assets sent on the wrong network cannot be recovered.

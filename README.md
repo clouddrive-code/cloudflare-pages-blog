@@ -1,5 +1,6 @@
 # 个人博客 · Cloudflare Pages + D1
 
+[![CI](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml/badge.svg)](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [English](README.en.md) · [项目结构](docs/PROJECT_STRUCTURE.md) · [主题开发](docs/THEMING.md) · [架构与数据](docs/ARCHITECTURE.md) · [安全](SECURITY.md)
 
 一个运行在 Cloudflare Pages 上的单管理员个人博客。在线样式演示：[notebook.kz.ci](https://notebook.kz.ci)。文章和网站数据保存在 D1；通过网页后台发布 Markdown，不需要每次发文都重新部署。可直接上传部署包，也可使用 GitHub 或 Wrangler 部署。
@@ -184,3 +185,18 @@ npm run test:integration # 本地 D1/R2 集成测试
 项目采用 [MIT License](LICENSE)；第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 页面切换会优先读取目标页面的已有译文，慢网络下最多等待约 0.8 秒后继续跳转；加载条表示正在处理，并非实际下载百分比。文章和界面仍采用普通多页面导航，浏览器不支持页面过渡时会退回普通跳转。
+
+## 联系与赞助
+
+- **联系开发者**：[alexkunde2001@outlook.com](mailto:alexkunde2001@outlook.com)
+- 如果这个项目对你有帮助，欢迎赞助开发者，支持持续维护与更新：
+
+| 网络 | 收款地址 |
+| --- | --- |
+| Ethereum | `0xab6a74B217D0F1A35c46dcfa5298cE0edB8676dD` |
+| Polygon | `0xab6a74B217D0F1A35c46dcfa5298cE0edB8676dD` |
+| Bitcoin | `bc1qhn4m5674pkrapty3m9euycf63vvrc25828wdk0` |
+| Solana | `37zrfoYkB6RLjmKHdvgHhZmRQs62NCiTq6gnHdPhCGy6` |
+| Tron | `TUgimJHWz7bpVF9J8wha7n6QtQD3TsioY1` |
+
+> 转账前请务必核对网络与地址；不同网络的资产不可互转，误转无法找回。
