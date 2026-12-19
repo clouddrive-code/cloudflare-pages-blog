@@ -1,0 +1,47 @@
+# 可选：用于 Direct Upload 项目的 GitHub Actions 部署。
+# 默认只允许手动运行；设置仓库变量 ENABLE_ACTIONS_DEPLOY=true 才会在生产分支推送时运行。
+# 原生 Pages Git integration 用户应保持关闭，以免重复部署。
+name: Deploy to Cloudflare Pages (optional)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+permissions:
+  contents: read
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_ACTIONS_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+      CF_PAGES_PRODUCTION_BRANCH: ${{ vars.CF_PAGES_PRODUCTION_BRANCH }}
+      CURRENT_BRANCH: ${{ github.ref_name }}
+    steps:
+      - name: Validate target and branch
+        shell: bash
+        run: |
+          set -eu
+          test -n "$CF_PAGES_PROJECT" && test -n "$CF_PAGES_PRODUCTION_BRANCH" || { echo 'Missing Pages repository variables'; exit 1; }
+          test "$CURRENT_BRANCH" = "$CF_PAGES_PRODUCTION_BRANCH" || { echo 'Only the configured production branch can be deployed'; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Deploy production
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -eu
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing Cloudflare secrets'; exit 1; }
+          npx wrangler pages deploy public --project-name="$CF_PAGES_PROJECT" --branch="$CF_PAGES_PRODUCTION_BRANCH"

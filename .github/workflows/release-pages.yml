@@ -1,0 +1,65 @@
+# 自动编译 Cloudflare Pages 发布包：
+# - 推送到 main 或手动运行时，构建并把 Pages ZIP 作为 Actions artifact 保存 30 天；
+# - 推送 v* 标签时，额外把同一 ZIP 与校验文件发布到 GitHub Release。
+# 本工作流只打包，不部署；部署方式见 README（Cloudflare Git 集成或可选的
+# pages-deploy.yml），不要与原生 Git 集成同时启用重复部署。
+name: Build Pages release package
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run check
+      - run: npm run package:pages
+      - name: Upload Pages package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-pages-blog-pages-${{ github.sha }}
+          path: |
+            dist/cloudflare-pages-blog-pages.zip
+            dist/cloudflare-pages-blog-pages.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Pages package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-pages-blog-pages-${{ github.sha }}
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/cloudflare-pages-blog-pages.zip dist/cloudflare-pages-blog-pages.zip.sha256 --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/cloudflare-pages-blog-pages.zip dist/cloudflare-pages-blog-pages.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
