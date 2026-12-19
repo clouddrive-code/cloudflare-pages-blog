@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>管理后台</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <script>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body class="admin-body">
+  <div class="aurora"></div>
+
+  <!-- 登录 -->
+  <div id="login-view" class="login-wrap" hidden>
+    <div class="card login-card">
+      <div class="brand" style="justify-content:center;margin-bottom:6px">
+        <span class="dot">✳</span><span>管理后台</span>
+      </div>
+      <p class="muted center" style="font-size:13.5px;margin:0 0 20px">输入管理员密码继续</p>
+      <form id="login-form">
+        <input class="input" id="password" type="password" placeholder="管理员密码" autocomplete="current-password" required />
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" type="submit">登录</button>
+      </form>
+      <div class="login-error" id="login-error"></div>
+      <p class="muted center" style="font-size:12px;margin-top:18px">
+        密码来自 Cloudflare Pages 环境变量 <code>ADMIN_PASSWORD</code>
+      </p>
+      <p class="center" style="margin-top:14px"><a href="/" class="muted" style="font-size:13px">← 返回站点</a></p>
+    </div>
+  </div>
+
+  <!-- 后台主体 -->
+  <div id="app-view" hidden>
+    <header class="admin-header">
+      <div class="container inner">
+        <div class="brand"><span class="dot">✳</span><span>管理后台</span></div>
+        <nav class="admin-tabs" id="admin-tabs">
+          <button class="tab active" data-tab="posts">文章</button>
+          <button class="tab" data-tab="nav">导航</button>
+          <button class="tab" data-tab="guestbook">留言</button>
+          <button class="tab" data-tab="appearance">外观</button>
+          <button class="tab" data-tab="settings">设置</button>
+        </nav>
+        <div class="admin-actions">
+          <a class="btn btn-sm btn-ghost" href="/" target="_blank">查看站点 ↗</a>
+          <button class="icon-btn" id="theme-toggle" aria-label="切换主题"></button>
+          <button class="btn btn-sm" id="logout">退出</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- 文章 -->
+      <section class="tab-panel" id="panel-posts">
+        <div class="panel-head">
+          <div>
+            <h1>文章</h1>
+            <p class="muted">拖一个 zip 压缩包进来，自动解析 markdown 与图片。相同 slug 会覆盖已有文章。</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" id="btn-new">＋ 新建文章</button>
+            <button class="btn btn-sm btn-primary" id="btn-pick-zip">↑ 导入 ZIP</button>
+            <input type="file" id="zip-input" accept=".zip" hidden />
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <h3>文章导出与恢复</h3>
+          <p class="muted">完整备份包含全部文章、草稿、站内图片和译文缓存；恢复默认跳过同 slug 文章。Markdown ZIP 方便迁移阅读，但不是完整恢复格式。备份含草稿及全部上传图片，请妥善保管。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" id="export-backup">下载完整备份 ZIP</button>
+            <button class="btn btn-sm" id="export-markdown">下载 Markdown ZIP</button>
+            <button class="btn btn-sm" id="restore-pick">恢复完整备份</button><input type="file" id="restore-file" accept=".zip" hidden>
+          </div>
+          <p class="muted">单次最大 40 MB；更大站点请使用 Cloudflare D1 数据库备份。恢复前请先备份目标数据库，只恢复可信文件。</p>
+        </div>
+        <form id="quick-form" class="composer">
+          <div class="composer-kicker">QUICK POST / 写一条</div>
+          <textarea id="quick-text" rows="5" placeholder="此刻想分享什么？支持 Markdown。第一行自动作为标题。" required></textarea>
+          <div class="composer-actions">
+            <input id="quick-tags" placeholder="标签，用逗号分隔" aria-label="标签" />
+            <button class="btn" type="button" id="quick-image">上传图片</button>
+            <input id="quick-image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+            <button class="btn" type="button" id="quick-image-url">插入图片链接</button>
+            <button class="btn btn-primary" type="submit">发布 ↗</button>
+          </div>
+          <small>上传图片最大 500 KB；也可直接插入外部图片链接。发布后立即上线。</small>
+        </form>
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">ZIP</div>
+          <div><strong>把 zip 压缩包拖到这里</strong></div>
+          <div class="muted" style="font-size:13px">
+            压缩包最大 5 MB，最多 20 个文件；每张 PNG / JPEG / GIF / WebP 不超过 500 KB。相同 slug 的文章会被覆盖，请先备份。
+          </div>
+        </div>
+
+        <details class="hint-box">
+          <summary>压缩包应该怎么组织？（点开看示例）</summary>
+          <pre class="hint-pre">my-notes.zip
+├── 2025-03-01-用 Cloudflare 搭博客.md      ← 一篇（文件名开头日期会自动成为发布时间）
+├── 随笔/
+│   └── 读书笔记.md
+└── assets/
+    └── images/
+        └── cover.png                      ← 图片按相对路径引用即可
+
+第一篇 md 里可以这样写：
+
+---
+title: 用 Cloudflare 搭博客
+date: 2025-03-01
+tags: [Cloudflare, 教程]
+summary: 一次性讲清楚 Pages + D1
+---
+
+正文…
+![封面](assets/images/cover.png)</pre>
+        </details>
+
+        <div class="list-head">
+          <input class="input" id="post-search" placeholder="搜索文章…" style="max-width:280px" />
+          <label class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="show-drafts" /> 显示草稿
+          </label>
+        </div>
+        <div class="batch-actions"><label><input type="checkbox" id="post-select-all"> 全选当前筛选</label><button class="btn btn-sm btn-danger" id="post-bulk-delete" disabled>删除已选（0）</button><span class="muted">一次最多 100 篇，删除前请备份</span></div>
+        <div id="post-list" class="admin-list"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-guestbook" hidden>
+        <div class="panel-head"><div><h1>留言审核</h1><p class="muted">留言经审核后才会公开；可删除待审核或已公开留言。</p></div><button class="btn btn-sm" id="guest-refresh">刷新</button></div>
+        <div id="guest-admin-list" class="admin-list"></div>
+      </section>
+
+      <!-- 导航 -->
+      <section class="tab-panel" id="panel-nav" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>导航</h1>
+            <p class="muted">管理「导航」页展示的自己做的网站。图标留空时会读取网站声明的标签页图标；若站点无法访问，可手动填写 HTTPS 图标地址。</p>
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <h3 id="link-form-title">添加站点</h3>
+          <div class="grid-2">
+            <label>名称 *<input class="input" id="link-name" placeholder="我的项目" /></label>
+            <label>网址 *<input class="input" id="link-url" placeholder="https://example.com" /></label>
+            <label>分类<input class="input" id="link-category" placeholder="网站 / 工具 / 博客（可留空）" list="cat-list" /></label>
+            <label>排序（小的在前）<input class="input" id="link-sort" type="number" value="0" /></label>
+            <label class="span-2">描述<input class="input" id="link-desc" placeholder="一句话介绍" /></label>
+            <label class="span-2">图标地址（可留空自动获取）<input class="input" id="link-icon" placeholder="https://example.com/logo.png" /></label>
+          </div>
+          <datalist id="cat-list"></datalist>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button class="btn btn-primary btn-sm" id="link-save">保存</button>
+            <button class="btn btn-sm btn-ghost" id="link-reset">清空表单</button>
+            <input type="hidden" id="link-id" />
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <h3>批量添加站点</h3>
+          <p class="muted">每行一个网址，或用竖线分隔：名称 | 网址 | 分类 | 描述。每次最多 100 条，已存在网址自动跳过。</p>
+          <textarea id="links-bulk" class="input" rows="6" placeholder="https://example.com&#10;示例网站 | https://example.org | 工具 | 简单介绍"></textarea>
+          <div style="margin-top:12px"><button class="btn btn-primary btn-sm" id="links-bulk-save">批量添加</button></div>
+        </div>
+        <div id="link-list" class="admin-list"></div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="tab-panel" id="panel-settings" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>设置</h1>
+            <p class="muted">站点的基本信息、首页自我介绍，以及赞助用的加密货币地址。</p>
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <h3>站点与首页</h3>
+          <div class="grid-2">
+            <label>站点标题<input class="input" id="site-title" placeholder="我的博客" /></label>
+            <label class="span-2">网站规范域名（SEO，可选；例如 https://example.com）<input class="input" id="site-canonical" type="url" placeholder="https://example.com" /></label>
+            <label>你的名字<input class="input" id="site-name" placeholder="张三" /></label>
+            <label class="span-2">一句话标语<input class="input" id="site-tagline" placeholder="写点代码，记点生活" /></label>
+            <label class="span-2">自我介绍（首页大段文字，可换行）<textarea class="input" id="site-bio" rows="4"></textarea></label>
+            <label class="span-2">头像地址<input class="input" id="site-avatar" placeholder="https://… 或点右侧上传" /></label>
+            <label>所在地<input class="input" id="site-location" placeholder="Sydney, Australia" /></label>
+            <label>邮箱<input class="input" id="site-email" placeholder="you@example.com" /></label>
+            <label class="span-2">页脚文字（可用 {year} {name}）<input class="input" id="site-footer" /></label>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn btn-sm" id="upload-avatar">上传头像图片</button>
+            <input type="file" id="avatar-input" accept="image/*" hidden />
+          </div>
+
+          <h4 class="form-sub">社交链接</h4>
+          <div id="socials-rows" class="rows"></div>
+          <button class="btn btn-sm btn-ghost" id="add-social">＋ 添加一条</button>
+
+          <div style="margin-top:22px"><button class="btn btn-primary btn-sm" id="save-site">保存站点设置</button></div>
+        </div>
+
+        <div class="card form-card">
+          <h3>图片存储</h3>
+          <p class="muted">只影响之后上传的图片；已有图片保留原位置。文章、留言、设置与译文始终保存在 D1。</p>
+          <label>存储位置<select id="storage-provider" class="input"><option value="d1">D1（默认）</option><option value="r2">Cloudflare R2</option><option value="github">GitHub 仓库</option></select></label>
+          <p id="storage-availability" class="muted"></p><button class="btn btn-primary btn-sm" id="storage-save">保存存储方式</button>
+          <p class="muted">R2 需要绑定 MEDIA_BUCKET；GitHub 需要仓库、分支和专用 Secret。配置说明见部署文档。图片公开可访问，请勿上传敏感内容。</p>
+        </div>
+        <div class="card form-card">
+          <h3>赞助地址</h3>
+          <p class="muted">填写链 / 网络和收款地址，请确保两者匹配。</p>
+          <div id="coin-rows" class="rows"></div>
+          <button class="btn btn-sm btn-ghost" id="add-coin">＋ 添加一条</button>
+          <div style="margin-top:16px"><button class="btn btn-primary btn-sm" id="save-sponsor">保存赞助设置</button></div>
+        </div>
+      </section>
+      <section class="tab-panel" id="panel-appearance" hidden>
+        <div class="panel-head"><div><h1>网站主题与背景</h1><p class="muted">在这里安装、切换主题，或者设置背景图片。文章内容不会受到影响。</p></div></div>
+        <div class="card form-card">
+          <h3>网站主题</h3>
+          <h4>自带主题</h4>
+          <div id="theme-catalog" class="theme-catalog"></div>
+          <h4>已安装主题</h4>
+          <p class="muted">安装可信的独立 CSS 主题 ZIP，仅改变前台样式，不修改文章。切回默认主题或删除主题都不会删除文章。主题包格式见源码中的示例与说明。</p>
+          <button class="btn btn-sm" id="theme-upload">安装自定义主题 ZIP</button><input id="theme-file" type="file" accept=".zip" hidden>
+          <div id="theme-list" class="admin-list" style="margin-top:12px"></div>
+        </div>
+        <div class="card form-card">
+          <h3>网站背景</h3>
+          <label>背景图片地址（HTTPS 或本站上传的图片）<input class="input" id="background-url" placeholder="https://example.com/background.jpg" /></label>
+          <div style="display:flex;gap:8px;margin:12px 0"><button class="btn btn-sm" id="background-upload">上传背景图片</button><input type="file" id="background-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden /></div>
+          <label>图片不透明度（0–100%）<input class="input" id="background-opacity" type="number" min="0" max="100" value="20" /></label>
+          <label>背景模糊度（0–20 px）<input class="input" id="background-blur" type="range" min="0" max="20" step="1" value="0" aria-describedby="background-blur-value" /><output id="background-blur-value">0 px</output></label>
+          <p class="muted">只影响背景图片，不会模糊文字；系统会自动叠加主题底色，图片会比原图更淡。</p>
+          <button class="btn btn-primary btn-sm" id="background-save">保存背景</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 编辑器抽屉 -->
+  <div class="drawer-mask" id="drawer-mask" hidden></div>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <strong id="drawer-title">新建文章</strong>
+      <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer-body">
+      <label>标题 *<input class="input" id="ed-title" /></label>
+      <div class="grid-2" style="margin-top:12px">
+        <label>Slug（网址里的名字，留空自动生成）<input class="input" id="ed-slug" placeholder="my-first-post" /></label>
+        <label>标签（逗号分隔）<input class="input" id="ed-tags" placeholder="教程, Cloudflare" /></label>
+      </div>
+      <label style="display:block;margin-top:12px">摘要（留空自动截取正文）<textarea class="input" id="ed-summary" rows="2"></textarea></label>
+      <label style="display:block;margin-top:12px">封面图地址<input class="input" id="ed-cover" placeholder="https://… 或 /media/…" /></label>
+      <div class="editor-toolbar">
+        <button class="btn btn-sm" id="ed-upload">上传图片</button>
+        <input type="file" id="ed-image-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+        <button class="btn btn-sm" type="button" id="ed-image-url">插入图片链接</button>
+        <button class="btn btn-sm" id="ed-preview-toggle">预览</button>
+        <label class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px;margin-left:auto">
+          <input type="checkbox" id="ed-draft" /> 存为草稿
+        </label>
+      </div>
+      <div class="editor-wrap">
+        <textarea class="input editor" id="ed-markdown" placeholder="# 标题&#10;&#10;开始写…支持 Markdown，图片可以直接粘贴外链或用「插入图片」上传。"></textarea>
+        <div class="editor-preview prose" id="ed-preview" hidden></div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-sm btn-ghost" id="ed-cancel">取消</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-sm btn-danger" id="ed-delete" hidden>删除文章</button>
+      <button class="btn btn-sm btn-primary" id="ed-save">保存</button>
+    </div>
+  </aside>
+
+  <div class="uploading" id="uploading" hidden>
+    <div class="card uploading-card">
+      <div class="spinner"></div>
+      <div id="uploading-text">正在处理压缩包…</div>
+      <div class="muted" style="font-size:12.5px;margin-top:6px">图片多的时候会久一点，请不要关闭页面</div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+  <script src="/assets/i18n.js"></script>
+  <script src="/assets/vendor/marked.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
