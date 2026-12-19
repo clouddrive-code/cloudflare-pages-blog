@@ -16,7 +16,7 @@
     "deploy:pages": "npm run build && wrangler pages deploy public"
   },
   "devDependencies": {
-    "esbuild": "0.25.12",
+    "esbuild": "0.28.2",
     "wrangler": "4.176.0"
   },
   "engines": {
