@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {zipSync,strToU8,unzipSync} from 'fflate';
+import {exportData,restoreData} from '../app/backup.js';
+import {installTheme} from '../app/themes.js';
+const p={slug:'draft',title:'Draft',summary:'s',tags:'[]',cover:'',content_md:'Hello',content_html:'<p>Hello</p>',toc:'[]',draft:1,words:1,minutes:1,views:4,created_at:'2025-01-01',updated_at:'2025-01-01'};
+function fake(){const tables={posts:[p],media:[],translation_cache:[{key:'a'.repeat(64),translated:'译文',created_ms:1}],themes:[]};const db={prepare(sql){let a=[];return {bind(...v){a=v;return this},async all(){const name=sql.match(/FROM (\w+)/)?.[1];return {results:tables[name]||[]}},async first(){return null},async run(){if(sql.startsWith('INSERT INTO themes'))tables.themes.push(a);return {}}}},async batch(st){tables.saved=st;}};return {db,tables};}
+test('backup roundtrip preserves draft and translation; skips conflicts',async()=>{const f=fake();const response=await exportData({DB:f.db},'backup');const bytes=new Uint8Array(await response.arrayBuffer());const data=JSON.parse(new TextDecoder().decode(unzipSync(bytes)['backup.json']));assert.equal(data.posts[0].draft,1);assert.equal(data.translations[0].translated,'译文');const result=await restoreData({DB:f.db},new File([bytes],'b.zip'));assert.equal(result.skipped,1);assert.equal(result.inserted,0);assert.equal(result.translations,1)});
+test('theme package rejects network and escaped CSS',async()=>{const f=fake();function file(css){return new File([zipSync({'theme.json':strToU8('{"name":"Demo","version":1}'),'theme.css':strToU8(css)})],'theme.zip')};await assert.rejects(()=>installTheme(f.db,file('body{background:url(https://evil.test)}')));await assert.rejects(()=>installTheme(f.db,file('@import "x";')));const t=await installTheme(f.db,file('@media (max-width:600px){body{color:red}}'));assert.equal(t.name,'Demo');assert.equal(f.tables.themes.length,1)});
