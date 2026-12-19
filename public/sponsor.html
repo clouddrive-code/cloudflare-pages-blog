@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <script>(function(){try{var l=localStorage.getItem('site-language')||(/^zh\b/i.test(navigator.language||'')?'zh':'en');if(l==='en'||l==='zh'){document.documentElement.lang=l==='en'?'en':'zh-CN';var s=document.createElement('style');s.id='i18n-initial';s.textContent='body{visibility:hidden}';document.head.appendChild(s);setTimeout(function(){s.remove()},4000)}}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>赞助 · 我的博客</title>
+  <meta name="description" content="用加密货币支持这个博客" />
+  
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="stylesheet" href="/assets/editorial.css" />
+  <link rel="stylesheet" href="/api/theme.css" />
+  <link rel="stylesheet" href="/assets/visual-adaptation.css" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <script>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body data-page="sponsor">
+  <div class="aurora"></div>
+  <header class="site-header"><div class="container inner" id="site-header"></div></header>
+
+  <div id="translation-notice" class="translation-notice" role="status" hidden></div>
+  <main>
+    <div class="container">
+      <div class="page-head sponsor-intro">
+        <div class="eyebrow">Support</div>
+        <h1>赞助</h1>
+        <p id="sponsor-intro">如果这里的内容对你有帮助，欢迎支持这个小站。</p>
+      </div>
+
+      <div class="coin-grid" id="coin-grid"></div>
+
+      <p class="sponsor-safety">请仔细核对链和地址。转账不可撤销。</p>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/i18n.js"></script><script src="/assets/navigation.js"></script>
+  <script src="/assets/vendor/qrcode.js"></script>
+  <script src="/assets/sponsor.js"></script>
+</body>
+</html>

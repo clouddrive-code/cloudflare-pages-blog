@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <script>(function(){try{var l=localStorage.getItem('site-language')||(/^zh\b/i.test(navigator.language||'')?'zh':'en');if(l==='en'||l==='zh'){document.documentElement.lang=l==='en'?'en':'zh-CN';var s=document.createElement('style');s.id='i18n-initial';s.textContent='body{visibility:hidden}';document.head.appendChild(s);setTimeout(function(){s.remove()},4000)}}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>博客 · 我的博客</title>
+  <meta name="description" content="文章与学习笔记" />
+  
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="stylesheet" href="/assets/editorial.css" />
+  <link rel="stylesheet" href="/api/theme.css" />
+  <link rel="stylesheet" href="/assets/visual-adaptation.css" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <script>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body data-page="blog">
+  <div class="aurora"></div>
+  <header class="site-header"><div class="container inner" id="site-header"></div></header>
+
+  <div id="translation-notice" class="translation-notice" role="status" hidden></div>
+  <main>
+    <div class="container">
+      <div class="page-head">
+        <div class="eyebrow">Blog</div>
+        <h1>文章与笔记</h1>
+        <p id="blog-sub">读书、写代码、做东西时留下的记录。</p>
+      </div>
+
+      <div class="list-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="搜索标题或正文…" autocomplete="off" />
+        </div>
+        <div class="tag-cloud" id="tag-cloud"></div>
+      </div>
+
+      <div class="post-grid" id="post-list"></div>
+      <div id="result-count" class="muted" style="margin:22px 0 8px;font-size:13.5px"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/i18n.js"></script><script src="/assets/navigation.js"></script>
+  <script src="/assets/blog.js"></script>
+</body>
+</html>

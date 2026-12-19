@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>留言 · 我的博客</title><meta name="description" content="欢迎在这里留下你的想法。">
+  
+  <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/editorial.css"><link rel="stylesheet" href="/api/theme.css"><link rel="stylesheet" href="/assets/visual-adaptation.css">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+  <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}})();</script>
+</head>
+<body data-page="guestbook"><header class="site-header"><div class="container inner" id="site-header"></div></header>
+<div id="translation-notice" class="translation-notice" role="status" hidden></div>
+  <main><div class="container guest-wrap"><div class="page-head"><div class="eyebrow">A NOTE TO SAY HELLO</div><h1>留言<span class="section-period">.</span></h1><p>路过的话，留句话吧。每一条留言都会先经过审核。</p></div>
+<div class="guest-layout"><section><div class="guest-heading"><span>THE CONVERSATION</span><h2>最近的留言</h2></div><div id="guest-list" aria-live="polite"><p class="muted">正在加载留言…</p></div></section>
+<aside><form class="guest-form" id="guest-form"><span class="eyebrow">LEAVE A NOTE</span><h2>写点什么</h2><label>昵称<input class="input" name="name" maxlength="30" required autocomplete="nickname" placeholder="怎么称呼你"></label><label>留言<textarea class="input" name="body" maxlength="500" rows="5" required placeholder="写下你想说的话"></textarea></label><div class="guest-trap" aria-hidden="true"><label>网站<input name="website" tabindex="-1" autocomplete="off"></label></div><div id="turnstile-widget"></div><button class="btn btn-primary" type="submit" disabled>发送留言 ↗</button><p class="muted guest-note">提交后需审核。为防滥用，将使用 Cloudflare Turnstile 验证并记录用于限流的 IP 摘要（过期后在下次成功留言时清理）；请勿发布敏感信息。</p><p id="guest-status" role="status" aria-live="polite"></p></form></aside></div></div></main>
+<footer class="site-footer" id="site-footer"></footer><script src="/assets/app.js"></script>
+  <script src="/assets/i18n.js"></script><script src="/assets/navigation.js"></script><script src="/assets/guestbook.js"></script></body></html>

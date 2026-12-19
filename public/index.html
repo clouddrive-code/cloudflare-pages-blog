@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <script>(function(){try{var l=localStorage.getItem('site-language')||(/^zh\b/i.test(navigator.language||'')?'zh':'en');if(l==='en'||l==='zh'){document.documentElement.lang=l==='en'?'en':'zh-CN';var s=document.createElement('style');s.id='i18n-initial';s.textContent='body{visibility:hidden}';document.head.appendChild(s);setTimeout(function(){s.remove()},4000)}}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>首页 · 我的博客</title>
+  <meta name="description" content="个人博客：文章、笔记与作品导航" />
+  <script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(location.pathname==='/'||location.pathname==='/index.html')&&!sessionStorage.getItem('site-introduced')){document.documentElement.classList.add('first-arrival');sessionStorage.setItem('site-introduced','1')}}catch(e){}})();</script>
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="stylesheet" href="/assets/editorial.css" />
+  <link rel="stylesheet" href="/api/theme.css" />
+  <link rel="stylesheet" href="/assets/visual-adaptation.css" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <script>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body data-page="home">
+  <div class="aurora"></div>
+  <header class="site-header"><div class="container inner" id="site-header"></div></header>
+
+  <div id="translation-notice" class="translation-notice" role="status" hidden></div>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="status-dot"></span> A SMALL SPACE FOR BIG IDEAS <span class="hero-kicker-line"></span> 独立手记</div>
+          <div class="hero-badges" id="hero-badges"></div>
+          <h1 id="hero-title">
+            <span class="hero-greeting">你好，我是</span><span id="hero-name">朋友</span><span class="hero-period">.</span>
+          </h1>
+          <p class="lead" id="hero-bio">正在加载…</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/blog">
+              阅读文章
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn" href="/nav">我的作品</a>
+            <a class="btn btn-ghost" href="/sponsor">支持这个小站 ↗</a>
+          </div>
+          <div class="hero-stats" id="hero-stats">
+            <div><strong class="skeleton" style="width:46px;height:26px">&nbsp;</strong><span>文章</span></div>
+          </div>
+        </div>
+        <aside class="home-index" aria-label="最新文章速览">
+          <div class="index-head"><span>THE LATEST / 最新记录</span><span class="index-mark" aria-hidden="true">✳</span></div>
+          <div class="index-intro"><span>FIELD NOTES</span><p>一些正在思考、<br>构建与记录的事。</p></div>
+          <div id="home-index-list" class="index-list"><span class="index-loading">正在读取最新内容…</span></div>
+          <a class="index-all" href="/blog"><span>浏览全部文章</span><span aria-hidden="true">↗</span></a>
+          <div class="avatar-ring" id="avatar-ring" hidden><div class="avatar-inner" id="avatar"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="section-index">01 / THE JOURNAL</span><h2>最近更新<span class="section-period">.</span></h2></div>
+          <a href="/blog">全部文章 →</a>
+        </div>
+        <div class="post-grid" id="recent-posts">
+          <div class="card post-card"><div class="thumb skeleton"></div><div class="body"><div class="skeleton" style="height:14px;width:40%"></div><div class="skeleton" style="height:22px;width:85%"></div><div class="skeleton" style="height:44px"></div></div></div>
+          <div class="card post-card"><div class="thumb skeleton"></div><div class="body"><div class="skeleton" style="height:14px;width:40%"></div><div class="skeleton" style="height:22px;width:85%"></div><div class="skeleton" style="height:44px"></div></div></div>
+          <div class="card post-card"><div class="thumb skeleton"></div><div class="body"><div class="skeleton" style="height:14px;width:40%"></div><div class="skeleton" style="height:22px;width:85%"></div><div class="skeleton" style="height:44px"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><span class="section-index">02 / EXPLORE BY SUBJECT</span><h2>从一个好奇开始<span class="section-period">.</span></h2></div><span class="section-aside">选择你感兴趣的话题 ↗</span></div>
+        <div class="tag-cloud" id="hero-tags"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="/assets/app.js"></script>
+  <script src="/assets/i18n.js"></script><script src="/assets/navigation.js"></script>
+  <script src="/assets/home.js"></script>
+</body>
+</html>
