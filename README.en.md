@@ -189,7 +189,15 @@ Automated tests and local emulators do not replace production verification. Afte
 
 ## Acknowledgements
 
-Thanks to [freedns.me](https://freedns.me) for providing the domain service.
+- [freedns.me](https://freedns.me) for providing the domain service.
+- [Cloudflare](https://www.cloudflare.com) for Pages, D1, R2, Workers AI and Turnstile infrastructure.
+- [marked](https://github.com/markedjs/marked) for Markdown parsing.
+- [highlight.js](https://github.com/highlightjs/highlight.js) for syntax highlighting.
+- [fflate](https://github.com/101arrowz/fflate) for ZIP compression.
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase for QR code generation.
+- [esbuild](https://github.com/evanw/esbuild) and [Wrangler](https://github.com/cloudflare/workers-sdk) for build and local development tooling.
+- [Node.js](https://nodejs.org) and [GitHub Actions](https://github.com/features/actions) for the runtime and automated builds/releases.
+- Everyone who uses, reports issues for, and supports this project.
 
 ## References and license
 

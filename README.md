@@ -189,7 +189,15 @@ npm run test:integration # 本地 D1/R2 集成测试
 
 ## 致谢
 
-感谢 [freedns.me](https://freedns.me) 提供域名服务。
+- [freedns.me](https://freedns.me)：提供域名服务。
+- [Cloudflare](https://www.cloudflare.com)：Pages、D1、R2、Workers AI 与 Turnstile 等基础设施。
+- [marked](https://github.com/markedjs/marked)：Markdown 解析。
+- [highlight.js](https://github.com/highlightjs/highlight.js)：代码语法高亮。
+- [fflate](https://github.com/101arrowz/fflate)：ZIP 压缩与解压。
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)：二维码生成（作者 Kazuhiko Arase）。
+- [esbuild](https://github.com/evanw/esbuild) 与 [Wrangler](https://github.com/cloudflare/workers-sdk)：构建与本地开发工具。
+- [Node.js](https://nodejs.org) 与 [GitHub Actions](https://github.com/features/actions)：运行环境与自动化构建/发布。
+- 所有使用、反馈与支持这个项目的朋友。
 
 ## 参考与许可
 
