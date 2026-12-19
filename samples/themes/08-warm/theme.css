@@ -1,0 +1,29 @@
+/* Site-specific stylesheet; no scripts, fonts or remote resources. */
+:root { --bg:#fbf3e8; --surface:#fbf3e8; --surface-2:#f1e1cc; --text:#3e3029; --muted:#806a5b; --accent:#a64f36; --green:#8d5e45; --border:#e6d2b9; --border-strong:#c0a18a; }
+html[data-theme="dark"] { --bg:#2a211d; --surface:#2a211d; --surface-2:#3a2d27; --text:#fbeee1; --muted:#d4bcaa; --accent:#ef9a78; --green:#d9a683; --border:#5f493c; --border-strong:#967360; }
+body {font-family:Georgia,serif;line-height:1.85} .post-card {background:var(--surface-2);border:0;border-radius:5px;padding:22px;margin-bottom:12px} .btn {border-radius:4px} .page-head h1 {font-family:Georgia,serif}
+@media (max-width:600px) { .post-card {gap:12px} .page-head {padding-top:20px;padding-bottom:20px} }
+
+
+/* Warm writing desk: inset note panels and spacious two-column cards. */
+:root {--font:Georgia,"Songti SC",serif;--serif:Georgia,"Songti SC",serif;--max:1100px}
+.hero-grid {grid-template-columns:1fr .75fr;gap:38px;align-items:center;min-height:500px}
+.hero-copy {padding:70px 0}.home-index {margin:45px 0;background:var(--surface-2);border:1px solid var(--border-strong);padding:30px}
+.page-head {padding-bottom:25px;border-bottom:3px double var(--border-strong)}
+.post-grid {grid-template-columns:1fr 1fr;gap:18px}
+.post-card,.post-card.no-cover {border:1px solid var(--border);background:var(--surface-2);padding:16px}
+.post-card .thumb,.post-card.no-cover .thumb {aspect-ratio:2.2}.post-card .body,.post-card.no-cover .body {padding:24px 8px 8px;min-height:210px}
+.post-card:hover,.post-card.no-cover:hover {padding:16px;background:var(--surface-2)}
+.link-card,.guest-form {background:var(--surface-2)}
+
+@media (max-width:720px) {
+ .hero-grid {grid-template-columns:minmax(0,1fr);gap:0;min-height:0;margin-block:15px}
+ .hero-copy {padding:40px 20px}.home-index {margin:0;border-left:0;border-top:1px solid var(--border-strong);padding:24px 20px;min-height:0}
+ .page-head {padding:28px 20px;margin-top:20px}
+ .post-grid {grid-template-columns:minmax(0,1fr)}
+ .post-card:first-child {grid-column:auto;display:flex;flex-direction:column}
+ .post-card:first-child .thumb {min-height:0;aspect-ratio:1.8}
+ .post-card,.post-card.no-cover {min-width:0}
+ .post-card .body,.post-card.no-cover .body {min-height:0}
+}
+@media (prefers-reduced-motion:reduce) { .post-card,.post-card:hover {transition:none;transform:none} }
