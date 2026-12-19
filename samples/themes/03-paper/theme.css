@@ -1,0 +1,31 @@
+/* Site-specific stylesheet; no scripts, fonts or remote resources. */
+:root { --bg:#f7f2e5; --surface:#f7f2e5; --surface-2:#ece3d1; --text:#332e28; --muted:#776e60; --accent:#9e4938; --green:#715d46; --border:#dfd2bb; --border-strong:#b5a68e; }
+html[data-theme="dark"] { --bg:#24221d; --surface:#24221d; --surface-2:#343025; --text:#f5ead7; --muted:#c0b39f; --accent:#e2947c; --green:#ccb69b; --border:#504638; --border-strong:#82725e; }
+body {font-family:Georgia,serif;line-height:1.8} .page-head h1,.post-title {font-family:Georgia,serif} .post-card {border-bottom:1px solid var(--border-strong)} .eyebrow {letter-spacing:.18em}
+@media (max-width:600px) { .post-card {gap:12px} .page-head {padding-top:20px;padding-bottom:20px} }
+
+
+/* Quiet manuscript: narrow centered reading surface and restrained text-first entries. */
+:root {--font:Georgia,"Songti SC",serif;--serif:Georgia,"Songti SC",serif;--max:940px}
+.hero-grid {grid-template-columns:1fr;gap:0;min-height:0;text-align:left}
+.hero-copy {max-width:780px;padding:85px 0 48px}
+.home-index {border-left:0;border-top:1px solid var(--border-strong);padding:25px 0 35px;min-height:0}
+.index-intro {display:none}.home-index .avatar-ring {top:24px}
+.post-grid {grid-template-columns:1fr;gap:0}
+.post-card,.post-card.no-cover {display:block;border:0;border-bottom:1px solid var(--border-strong);background:transparent}
+.post-card.no-cover .thumb {display:none}.post-card.has-cover .thumb {display:block;width:min(100%,260px);aspect-ratio:1.8}
+.post-card .body,.post-card.no-cover .body {padding:26px 0;min-height:0;gap:8px}
+.post-card .card-more {border:0;padding:0}.post-card:hover,.post-card.no-cover:hover {transform:none;background:transparent}
+.page-head h1 {font-weight:400}.section-head {border-bottom:2px solid var(--border-strong)}
+
+@media (max-width:720px) {
+ .hero-grid {grid-template-columns:minmax(0,1fr);gap:0;min-height:0;margin-block:15px}
+ .hero-copy {padding:40px 20px}.home-index {margin:0;border-left:0;border-top:1px solid var(--border-strong);padding:24px 20px;min-height:0}
+ .page-head {padding:28px 20px;margin-top:20px}
+ .post-grid {grid-template-columns:minmax(0,1fr)}
+ .post-card:first-child {grid-column:auto;display:flex;flex-direction:column}
+ .post-card:first-child .thumb {min-height:0;aspect-ratio:1.8}
+ .post-card,.post-card.no-cover {min-width:0}
+ .post-card .body,.post-card.no-cover .body {min-height:0}
+}
+@media (prefers-reduced-motion:reduce) { .post-card,.post-card:hover {transition:none;transform:none} }
