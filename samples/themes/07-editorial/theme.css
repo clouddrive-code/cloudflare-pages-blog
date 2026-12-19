@@ -1,0 +1,33 @@
+/* Site-specific stylesheet; no scripts, fonts or remote resources. */
+:root { --bg:#f8f7f2; --surface:#f8f7f2; --surface-2:#eceae1; --text:#22221e; --muted:#706e64; --accent:#a73729; --green:#333333; --border:#d8d6cc; --border-strong:#9f9a8c; }
+html[data-theme="dark"] { --bg:#1d1c1a; --surface:#1d1c1a; --surface-2:#302e29; --text:#f3f0e8; --muted:#bdb8aa; --accent:#f08772; --green:#d2c7b6; --border:#514c43; --border-strong:#81796c; }
+h1,h2 {font-family:Georgia,serif;letter-spacing:-.035em} .page-head {border-top:5px solid var(--text);border-bottom:1px solid var(--text);padding:30px 0} .site-header {border-bottom:3px double var(--text)} .post-card {border-bottom:1px solid var(--text)} .eyebrow {letter-spacing:.15em}
+@media (max-width:600px) { .post-card {gap:12px} .page-head {padding-top:20px;padding-bottom:20px} }
+
+
+/* Developer magazine: masthead rules and a featured story layout. */
+:root {--font:system-ui,sans-serif;--serif:Georgia,"Songti SC",serif;--max:1280px}
+.site-header {border-bottom:3px double var(--text)}
+.hero-grid {grid-template-columns:1.2fr .8fr;gap:0;min-height:500px;border-bottom:4px double var(--text)}
+.hero-copy {padding:80px 45px 70px 0}.home-index {border-left:1px solid var(--text);padding-left:35px}
+.hero h1,.page-head h1 {font-weight:500;letter-spacing:-.055em}
+.page-head {border-top:5px solid var(--text);border-bottom:1px solid var(--text);margin-top:35px;padding:35px 0}
+.post-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--text)}
+.post-card,.post-card.no-cover {border:0;border-right:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong);background:transparent}
+.post-card:first-child {grid-column:span 2;display:grid;grid-template-columns:1fr 1fr}
+.post-card:first-child .thumb {height:100%;aspect-ratio:auto;min-height:260px}
+.post-card:first-child h3 {font-size:clamp(24px,3vw,36px)}
+.post-card .body,.post-card.no-cover .body {min-height:210px;padding:22px}
+.post-card:hover,.post-card.no-cover:hover {transform:none;background:var(--surface-2)}
+
+@media (max-width:720px) {
+ .hero-grid {grid-template-columns:minmax(0,1fr);gap:0;min-height:0;margin-block:15px}
+ .hero-copy {padding:40px 20px}.home-index {margin:0;border-left:0;border-top:1px solid var(--border-strong);padding:24px 20px;min-height:0}
+ .page-head {padding:28px 20px;margin-top:20px}
+ .post-grid {grid-template-columns:minmax(0,1fr)}
+ .post-card:first-child {grid-column:auto;display:flex;flex-direction:column}
+ .post-card:first-child .thumb {min-height:0;aspect-ratio:1.8}
+ .post-card,.post-card.no-cover {min-width:0}
+ .post-card .body,.post-card.no-cover .body {min-height:0}
+}
+@media (prefers-reduced-motion:reduce) { .post-card,.post-card:hover {transition:none;transform:none} }
