@@ -1,6 +1,19 @@
 # 个人博客 · Cloudflare Pages + D1
 
 [![CI](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml/badge.svg)](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+## 界面预览
+
+在线演示：[notebook.kz.ci](https://notebook.kz.ci)
+
+| 首页（暗色） | 首页（亮色） |
+| --- | --- |
+| ![首页暗色](docs/screenshots/home-dark.jpg) | ![首页亮色](docs/screenshots/home-light.jpg) |
+| 文章列表 | 文章页 |
+| ![文章列表](docs/screenshots/blog-list.jpg) | ![文章页](docs/screenshots/post.jpg) |
+| 导航页 | 管理后台 |
+| ![导航页](docs/screenshots/nav.jpg) | ![管理后台](docs/screenshots/admin.jpg) |
+
 [English](README.en.md) · [项目结构](docs/PROJECT_STRUCTURE.md) · [主题开发](docs/THEMING.md) · [架构与数据](docs/ARCHITECTURE.md) · [安全](SECURITY.md)
 
 一个运行在 Cloudflare Pages 上的单管理员个人博客。在线样式演示：[notebook.kz.ci](https://notebook.kz.ci)。文章和网站数据保存在 D1；通过网页后台发布 Markdown，不需要每次发文都重新部署。可直接上传部署包，也可使用 GitHub 或 Wrangler 部署。

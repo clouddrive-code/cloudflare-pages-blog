@@ -1,6 +1,19 @@
 # Personal Blog · Cloudflare Pages + D1
 
 [![CI](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml/badge.svg)](https://github.com/clouddrive-code/cloudflare-pages-blog/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+## Screenshots
+
+Live demo: [notebook.kz.ci](https://notebook.kz.ci)
+
+| Home (dark) | Home (light) |
+| --- | --- |
+| ![Home dark](docs/screenshots/home-dark.jpg) | ![Home light](docs/screenshots/home-light.jpg) |
+| Blog list | Post page |
+| ![Blog list](docs/screenshots/blog-list.jpg) | ![Post page](docs/screenshots/post.jpg) |
+| Navigation | Admin dashboard |
+| ![Navigation](docs/screenshots/nav.jpg) | ![Admin dashboard](docs/screenshots/admin.jpg) |
+
 [中文](README.md) · [Project structure](docs/PROJECT_STRUCTURE.md) · [Theming](docs/THEMING.md) · [Architecture and data](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 A single-admin personal blog running on Cloudflare Pages, with D1 for articles and site data. Live style demo: [notebook.kz.ci](https://notebook.kz.ci). Publish Markdown from the web dashboard without redeploying for each post. Deploy by direct upload, Git integration, or Wrangler.
