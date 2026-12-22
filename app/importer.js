@@ -172,3 +172,130 @@ function mimeOfPath(path) {
 }
 
 export { fileNameDate };
+
+/* ================= WordPress (WXR) / Hexo·Markdown 一键导入 ================= */
+
+async function insertImportedPost(env, post, opts = {}) {
+  const now = new Date().toISOString();
+  const result = await env.DB.prepare(
+    `INSERT INTO posts (slug,title,summary,tags,cover,content_md,content_html,toc,draft,words,minutes,views,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,?)
+     ON CONFLICT(slug) ${opts.skipExisting ? 'DO NOTHING' : `DO UPDATE SET
+       title=excluded.title, summary=excluded.summary, tags=excluded.tags, cover=excluded.cover,
+       content_md=excluded.content_md, content_html=excluded.content_html, toc=excluded.toc,
+       draft=excluded.draft, words=excluded.words, minutes=excluded.minutes, updated_at=excluded.updated_at`}`
+  ).bind(
+    post.slug, post.title, post.summary, JSON.stringify(post.tags), post.cover || '',
+    post.markdown, post.html, JSON.stringify(post.toc), post.draft ? 1 : 0,
+    post.words, post.minutes, post.createdAt || now, now
+  ).run();
+  return !(opts.skipExisting && !result.meta.changes);
+}
+
+function decodeXml(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch { return ''; } })
+    .replace(/&#(\d+);/g, (_, d) => { try { return String.fromCodePoint(Number(d)); } catch { return ''; } })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .trim();
+}
+
+function xmlTag(block, tag) {
+  const m = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i'));
+  return m ? decodeXml(m[1]) : '';
+}
+
+/** 极简 HTML → Markdown（够用即可：标题/段落/链接/图片/列表/引用/代码/强调） */
+export function htmlToMarkdown(html) {
+  let s = String(html || '');
+  const pres = [];
+  s = s.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_, c) => {
+    pres.push(decodeXml(c.replace(/<[^>]+>/g, '')));
+    return `\n\n\u0001PRE${pres.length - 1}\u0001\n\n`;
+  });
+  s = s.replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/\[caption[^\]]*\]([\s\S]*?)\[\/caption\]/gi, '$1')
+    .replace(/<\/?(div|section|article|figure|figcaption|span|font)\b[^>]*>/gi, '\n')
+    .replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, l, c) => `\n\n${'#'.repeat(Number(l))} ${c.replace(/<[^>]+>/g, '').trim()}\n\n`)
+    .replace(/<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi, (_, src) => `\n\n![](${src})\n\n`)
+    .replace(/<a\b[^>]*?\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, c) => `[${c.replace(/<[^>]+>/g, '').trim() || href}](${href})`)
+    .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, '**$2**')
+    .replace(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi, '*$2*')
+    .replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, '`$1`')
+    .replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, c) => `\n\n> ${c.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}\n\n`)
+    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_, c) => `\n- ${c.replace(/<[^>]+>/g, '').trim()}`)
+    .replace(/<\/?(ul|ol)\b[^>]*>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '');
+  s = decodeXml(s).replace(/\n{3,}/g, '\n\n').trim();
+  return s.replace(/\u0001PRE(\d+)\u0001/g, (_, i) => '```\n' + pres[Number(i)] + '\n```');
+}
+
+/** 解析 WordPress 导出 XML（WXR），只取 post/page，跳过附件/菜单/修订版 */
+export function parseWxr(xml) {
+  const items = String(xml || '').match(/<item>[\s\S]*?<\/item>/gi) || [];
+  const posts = [];
+  for (const item of items) {
+    const type = xmlTag(item, 'wp:post_type') || 'post';
+    if (!['post', 'page'].includes(type)) continue;
+    const status = xmlTag(item, 'wp:status') || 'publish';
+    if (['trash', 'auto-draft', 'inherit'].includes(status)) continue;
+    const title = xmlTag(item, 'title') || '未命名文章';
+    const contentHtml = xmlTag(item, 'content:encoded');
+    const excerpt = xmlTag(item, 'excerpt:encoded');
+    const markdown = htmlToMarkdown(contentHtml);
+    if (!markdown && !excerpt) continue;
+    const tags = [];
+    for (const m of item.matchAll(/<category[^>]*domain=["'](category|post_tag)["'][^>]*>([\s\S]*?)<\/category>/gi)) {
+      const name = decodeXml(m[2]);
+      if (name && !tags.includes(name)) tags.push(name);
+    }
+    const rawDate = xmlTag(item, 'wp:post_date_gmt') || xmlTag(item, 'wp:post_date') || xmlTag(item, 'pubDate');
+    const d = rawDate && !/^0000/.test(rawDate) ? new Date(rawDate.replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(rawDate) ? '' : 'Z')) : null;
+    posts.push({
+      slug: slugify(decodeURIComponent(xmlTag(item, 'wp:post_name') || title), 'post'),
+      title,
+      summary: excerpt ? htmlToMarkdown(excerpt).slice(0, 300) : autoSummary(markdown),
+      tags,
+      markdown,
+      draft: status !== 'publish',
+      createdAt: d && !Number.isNaN(d.getTime()) ? d.toISOString() : '',
+    });
+  }
+  return posts;
+}
+
+export async function importWxr(env, file, opts = {}) {
+  const xml = await file.text();
+  if (!/<rss|<channel|<item>/i.test(xml)) throw new Error('不是有效的 WordPress 导出 XML（WXR）文件');
+  const parsed = parseWxr(xml);
+  if (!parsed.length) throw new Error('XML 里没有找到可导入的文章');
+  const imported = [], skipped = [];
+  for (const p of parsed.slice(0, 500)) {
+    const rendered = renderMarkdown(p.markdown);
+    const ok = await insertImportedPost(env, { ...p, cover: guessCover(p.markdown), html: rendered.html, toc: rendered.toc, words: rendered.words, minutes: rendered.minutes }, opts);
+    (ok ? imported : skipped).push(ok ? { slug: p.slug, title: p.title, tags: p.tags, draft: p.draft } : p.slug);
+  }
+  return { imported, skipped, images: 0, files: 1, source: 'wordpress' };
+}
+
+/** Hexo / 通用 Markdown 文件（可多选）：front-matter 的 title/date/tags/categories/abbrlink */
+export async function importMarkdownFiles(env, files, opts = {}) {
+  const imported = [], skipped = [];
+  for (const file of files.slice(0, 200)) {
+    const text = await file.text();
+    const entry = { path: file.name || 'post.md', data: new TextEncoder().encode(text) };
+    const post = buildPostFromEntry(entry, new Set([entry.path]), new Map());
+    // Hexo 常用 abbrlink / permalink 作为 slug
+    const fm = parseFrontmatter(text).data;
+    if (fm.abbrlink || fm.permalink) post.slug = slugify(String(fm.abbrlink || fm.permalink).replace(/^\/|\/$/g, ''), 'post');
+    const ok = await insertImportedPost(env, post, opts);
+    (ok ? imported : skipped).push(ok ? { slug: post.slug, title: post.title, tags: post.tags, draft: post.draft } : post.slug);
+  }
+  if (!imported.length && !skipped.length) throw new Error('没有可导入的 Markdown 文件');
+  return { imported, skipped, images: 0, files: files.length, source: 'markdown' };
+}

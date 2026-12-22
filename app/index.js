@@ -1,7 +1,8 @@
 // /api/* 路由入口（Cloudflare Pages Functions）
 import { ensureSchema, getSettings, putSettings, rowToPost, safeJson, DEFAULT_SETTINGS } from './db.js';
 import { isAuthed, createSession, sessionCookie, safeEqual } from './auth.js';
-import { importZip } from './importer.js';
+import { importZip, importWxr, importMarkdownFiles } from './importer.js';
+import { generateSummary } from './summary.js';
 import { renderMarkdown, guessCover } from './markdown.js';
 import { slugify } from './zip.js';
 import { storeImage, storageAvailable } from './media.js';
@@ -210,16 +211,37 @@ export async function handleApi({ request, env, waitUntil }) {
       if (method === 'POST') { await env.DB.prepare('UPDATE guest_messages SET approved=1 WHERE id=?').bind(seg[1]).run(); return json({ok:true}); }
     }
 
-    // 导入压缩包
+    // 导入：ZIP（Markdown+图片）/ WordPress WXR XML / Hexo·Markdown 文件（可多选）
     if (seg[0] === 'import' && method === 'POST') {
       const form = await request.formData().catch(() => null);
-      const file = form?.get('file');
-      if (!file || typeof file === 'string') return fail('没有收到文件（字段名应为 file）');
-      if (file.size > 5 * 1024 * 1024) return fail('压缩包太大了（上限 5 MB）', 413);
-      if (!/\.zip$/i.test(file.name || '')) return fail('请上传 .zip 压缩包');
-      const result = await importZip(env, file, {skipExisting: form.get('skipExisting') === '1'});
+      const files = (form?.getAll('file') || []).filter((f) => typeof f !== 'string');
+      if (!files.length) return fail('没有收到文件（字段名应为 file）');
+      const opts = { skipExisting: form.get('skipExisting') === '1' };
+      let result;
+      try {
+        if (files.length === 1 && /\.zip$/i.test(files[0].name || '')) {
+          if (files[0].size > 5 * 1024 * 1024) return fail('压缩包太大了（上限 5 MB）', 413);
+          result = await importZip(env, files[0], opts);
+        } else if (files.length === 1 && /\.xml$/i.test(files[0].name || '')) {
+          if (files[0].size > 20 * 1024 * 1024) return fail('XML 太大了（上限 20 MB）', 413);
+          result = await importWxr(env, files[0], opts);
+        } else if (files.every((f) => /\.(md|markdown)$/i.test(f.name || ''))) {
+          if (files.some((f) => f.size > 2 * 1024 * 1024)) return fail('单个 Markdown 文件上限 2 MB', 413);
+          result = await importMarkdownFiles(env, files, opts);
+        } else {
+          return fail('请上传 .zip 压缩包、WordPress 导出的 .xml，或 .md 文件（可多选）');
+        }
+      } catch (err) { return fail(err.message || '导入失败'); }
       warm(result.imported.filter(p=>!p.draft).map(p=>p.slug));
       return json({...result,translation:env.AI?'pending':'unavailable'});
+    }
+
+    // AI 生成摘要（管理员；无 AI 绑定时回退正文截取）
+    if (seg[0] === 'ai-summary' && method === 'POST') {
+      let body; try { body = JSON.parse(await readLimited(request, 262144)); } catch { return fail('请求内容过大或格式不正确'); }
+      const markdown = String(body.markdown ?? body.content ?? '');
+      if (!markdown.trim()) return fail('正文为空，无法生成摘要');
+      return json(await generateSummary(env, { title: String(body.title || ''), markdown }));
     }
 
     // 上传单张图片（编辑器用）
@@ -388,7 +410,11 @@ async function savePost(env, body) {
   const existing = await env.DB.prepare('SELECT created_at FROM posts WHERE slug = ?').bind(slug).first();
   const createdAt = body.createdAt || existing?.created_at || now;
   const cover = body.cover || guessCover(markdown);
-  const summary = body.summary || autoSummary(markdown);
+  let summary = body.summary || '';
+  if (!summary && (body.autoSummary || env.AI_SUMMARY_AUTO === '1')) {
+    summary = (await generateSummary(env, { title: body.title, markdown })).summary;
+  }
+  if (!summary) summary = autoSummary(markdown);
   const draft = body.draft ? 1 : 0;
 
   await env.DB.prepare(
