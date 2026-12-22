@@ -2379,9 +2379,189 @@ function mediaUrlFromRef(dir, ref, allPaths, imageMap) {
   const resolved = resolveRelative(dir, ref, allPaths);
   return resolved ? imageMap.get(resolved) || ref : ref;
 }
+async function insertImportedPost(env, post, opts = {}) {
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const result = await env.DB.prepare(
+    `INSERT INTO posts (slug,title,summary,tags,cover,content_md,content_html,toc,draft,words,minutes,views,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,?)
+     ON CONFLICT(slug) ${opts.skipExisting ? "DO NOTHING" : `DO UPDATE SET
+       title=excluded.title, summary=excluded.summary, tags=excluded.tags, cover=excluded.cover,
+       content_md=excluded.content_md, content_html=excluded.content_html, toc=excluded.toc,
+       draft=excluded.draft, words=excluded.words, minutes=excluded.minutes, updated_at=excluded.updated_at`}`
+  ).bind(
+    post.slug,
+    post.title,
+    post.summary,
+    JSON.stringify(post.tags),
+    post.cover || "",
+    post.markdown,
+    post.html,
+    JSON.stringify(post.toc),
+    post.draft ? 1 : 0,
+    post.words,
+    post.minutes,
+    post.createdAt || now,
+    now
+  ).run();
+  return !(opts.skipExisting && !result.meta.changes);
+}
+function decodeXml(s) {
+  return String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&#x([0-9a-f]+);/gi, (_2, h) => {
+    try {
+      return String.fromCodePoint(parseInt(h, 16));
+    } catch {
+      return "";
+    }
+  }).replace(/&#(\d+);/g, (_2, d) => {
+    try {
+      return String.fromCodePoint(Number(d));
+    } catch {
+      return "";
+    }
+  }).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
+}
+function xmlTag(block, tag) {
+  const m = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i"));
+  return m ? decodeXml(m[1]) : "";
+}
+function htmlToMarkdown(html) {
+  let s = String(html || "");
+  const pres = [];
+  s = s.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_2, c) => {
+    pres.push(decodeXml(c.replace(/<[^>]+>/g, "")));
+    return `
+
+PRE${pres.length - 1}
+
+`;
+  });
+  s = s.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/\[caption[^\]]*\]([\s\S]*?)\[\/caption\]/gi, "$1").replace(/<\/?(div|section|article|figure|figcaption|span|font)\b[^>]*>/gi, "\n").replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_2, l, c) => `
+
+${"#".repeat(Number(l))} ${c.replace(/<[^>]+>/g, "").trim()}
+
+`).replace(/<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi, (_2, src) => `
+
+![](${src})
+
+`).replace(/<a\b[^>]*?\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_2, href, c) => `[${c.replace(/<[^>]+>/g, "").trim() || href}](${href})`).replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, "**$2**").replace(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi, "*$2*").replace(/<code\b[^>]*>([\s\S]*?)<\/code>/gi, "`$1`").replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_2, c) => `
+
+> ${c.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()}
+
+`).replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, (_2, c) => `
+- ${c.replace(/<[^>]+>/g, "").trim()}`).replace(/<\/?(ul|ol)\b[^>]*>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "");
+  s = decodeXml(s).replace(/\n{3,}/g, "\n\n").trim();
+  return s.replace(/\u0001PRE(\d+)\u0001/g, (_2, i2) => "```\n" + pres[Number(i2)] + "\n```");
+}
+function parseWxr(xml) {
+  const items = String(xml || "").match(/<item>[\s\S]*?<\/item>/gi) || [];
+  const posts = [];
+  for (const item of items) {
+    const type = xmlTag(item, "wp:post_type") || "post";
+    if (!["post", "page"].includes(type)) continue;
+    const status = xmlTag(item, "wp:status") || "publish";
+    if (["trash", "auto-draft", "inherit"].includes(status)) continue;
+    const title = xmlTag(item, "title") || "\u672A\u547D\u540D\u6587\u7AE0";
+    const contentHtml = xmlTag(item, "content:encoded");
+    const excerpt = xmlTag(item, "excerpt:encoded");
+    const markdown = htmlToMarkdown(contentHtml);
+    if (!markdown && !excerpt) continue;
+    const tags = [];
+    for (const m of item.matchAll(/<category[^>]*domain=["'](category|post_tag)["'][^>]*>([\s\S]*?)<\/category>/gi)) {
+      const name = decodeXml(m[2]);
+      if (name && !tags.includes(name)) tags.push(name);
+    }
+    const rawDate = xmlTag(item, "wp:post_date_gmt") || xmlTag(item, "wp:post_date") || xmlTag(item, "pubDate");
+    const d = rawDate && !/^0000/.test(rawDate) ? /* @__PURE__ */ new Date(rawDate.replace(" ", "T") + (/Z|[+-]\d\d:?\d\d$/.test(rawDate) ? "" : "Z")) : null;
+    posts.push({
+      slug: slugify(decodeURIComponent(xmlTag(item, "wp:post_name") || title), "post"),
+      title,
+      summary: excerpt ? htmlToMarkdown(excerpt).slice(0, 300) : autoSummary(markdown),
+      tags,
+      markdown,
+      draft: status !== "publish",
+      createdAt: d && !Number.isNaN(d.getTime()) ? d.toISOString() : ""
+    });
+  }
+  return posts;
+}
+async function importWxr(env, file, opts = {}) {
+  const xml = await file.text();
+  if (!/<rss|<channel|<item>/i.test(xml)) throw new Error("\u4E0D\u662F\u6709\u6548\u7684 WordPress \u5BFC\u51FA XML\uFF08WXR\uFF09\u6587\u4EF6");
+  const parsed = parseWxr(xml);
+  if (!parsed.length) throw new Error("XML \u91CC\u6CA1\u6709\u627E\u5230\u53EF\u5BFC\u5165\u7684\u6587\u7AE0");
+  const imported = [], skipped = [];
+  for (const p of parsed.slice(0, 500)) {
+    const rendered = renderMarkdown(p.markdown);
+    const ok = await insertImportedPost(env, { ...p, cover: guessCover(p.markdown), html: rendered.html, toc: rendered.toc, words: rendered.words, minutes: rendered.minutes }, opts);
+    (ok ? imported : skipped).push(ok ? { slug: p.slug, title: p.title, tags: p.tags, draft: p.draft } : p.slug);
+  }
+  return { imported, skipped, images: 0, files: 1, source: "wordpress" };
+}
+async function importMarkdownFiles(env, files, opts = {}) {
+  const imported = [], skipped = [];
+  for (const file of files.slice(0, 200)) {
+    const text = await file.text();
+    const entry = { path: file.name || "post.md", data: new TextEncoder().encode(text) };
+    const post = buildPostFromEntry(entry, /* @__PURE__ */ new Set([entry.path]), /* @__PURE__ */ new Map());
+    const fm = parseFrontmatter(text).data;
+    if (fm.abbrlink || fm.permalink) post.slug = slugify(String(fm.abbrlink || fm.permalink).replace(/^\/|\/$/g, ""), "post");
+    const ok = await insertImportedPost(env, post, opts);
+    (ok ? imported : skipped).push(ok ? { slug: post.slug, title: post.title, tags: post.tags, draft: post.draft } : post.slug);
+  }
+  if (!imported.length && !skipped.length) throw new Error("\u6CA1\u6709\u53EF\u5BFC\u5165\u7684 Markdown \u6587\u4EF6");
+  return { imported, skipped, images: 0, files: files.length, source: "markdown" };
+}
+
+// app/summary.js
+var MODEL = "@cf/meta/llama-3.1-8b-instruct";
+function extractiveSummary(markdown) {
+  const plain = String(markdown || "").replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, " ").replace(/[#>*_`~\-]{1,}/g, " ").replace(/\s+/g, " ").trim();
+  return plain.length > 140 ? `${plain.slice(0, 140)}\u2026` : plain;
+}
+function plainText(markdown, max = 6e3) {
+  return String(markdown || "").replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, " ").replace(/[#>*_`~]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+async function reserveBudget(env) {
+  const dailyLimit = Math.min(1e3, Math.max(1, Number.parseInt(env.AI_DAILY_LIMIT || "100", 10) || 100));
+  const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  try {
+    const row = await env.DB.prepare(
+      "INSERT INTO translation_budget(day,used) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET used=used+1 WHERE used < ? RETURNING used"
+    ).bind(day, dailyLimit).first();
+    return Boolean(row);
+  } catch {
+    return false;
+  }
+}
+async function generateSummary(env, { title = "", markdown = "" } = {}) {
+  const fallback = extractiveSummary(markdown);
+  const text = plainText(markdown);
+  if (!env.AI || !env.DB || text.length < 80) return { summary: fallback, source: "fallback" };
+  if (!await reserveBudget(env)) return { summary: fallback, source: "fallback" };
+  try {
+    const response3 = await env.AI.run(MODEL, {
+      messages: [
+        {
+          role: "system",
+          content: "\u4F60\u662F\u535A\u5BA2\u7F16\u8F91\u3002\u7528\u4E0E\u539F\u6587\u76F8\u540C\u7684\u8BED\u8A00\uFF0C\u4E3A\u6587\u7AE0\u5199\u4E00\u6BB5 80-140 \u5B57\u7684\u6458\u8981\uFF1A\u6982\u62EC\u6838\u5FC3\u89C2\u70B9\u4E0E\u7ED3\u8BBA\uFF0C\u4E0D\u8981\u7528\u300C\u672C\u6587\u4ECB\u7ECD\u4E86\u300D\u5F00\u5934\uFF0C\u4E0D\u8981\u52A0\u6807\u9898\u3001\u5F15\u53F7\u6216 Markdown\uFF0C\u53EA\u8F93\u51FA\u6458\u8981\u672C\u8EAB\u3002"
+        },
+        { role: "user", content: `\u6807\u9898\uFF1A${String(title).slice(0, 200)}
+
+\u6B63\u6587\uFF1A${text}` }
+      ],
+      max_tokens: 256,
+      temperature: 0.3
+    });
+    const out = String(response3?.response || "").replace(/\s+/g, " ").trim().replace(/^["“]|["”]$/g, "");
+    if (out.length >= 20 && out.length <= 400) return { summary: out, source: "ai" };
+  } catch (err2) {
+    console.error("AI summary failed", err2);
+  }
+  return { summary: fallback, source: "fallback" };
+}
 
 // app/translation.js
-var MODEL = "@cf/meta/m2m100-1.2b";
+var MODEL2 = "@cf/meta/m2m100-1.2b";
 var PAGE_SIZE = 8;
 var enc2 = new TextEncoder();
 function normalize(s) {
@@ -2471,7 +2651,7 @@ function splitText(source) {
   return pieces;
 }
 async function cachedPage(env, texts, target) {
-  const entries = await Promise.all(texts.map(async (source) => ({ source, keys: source.length > 6e3 ? [] : await Promise.all(splitText(source).map((p) => hash(`v1:${MODEL}:${direction(source, target)}:${target}:${p}`))) })));
+  const entries = await Promise.all(texts.map(async (source) => ({ source, keys: source.length > 6e3 ? [] : await Promise.all(splitText(source).map((p) => hash(`v1:${MODEL2}:${direction(source, target)}:${target}:${p}`))) })));
   const keys = [...new Set(entries.flatMap((e) => e.keys))], cache = /* @__PURE__ */ new Map();
   for (let i2 = 0; i2 < keys.length; i2 += 80) {
     const part = keys.slice(i2, i2 + 80);
@@ -2521,7 +2701,7 @@ async function translatePublicPage(env, params) {
     const translated = [];
     const srcLang = direction(source, target);
     for (const piece of pieces) {
-      const key = await hash(`v1:${MODEL}:${srcLang}:${target}:${piece}`);
+      const key = await hash(`v1:${MODEL2}:${srcLang}:${target}:${piece}`);
       const hit = await env.DB.prepare("SELECT translated FROM translation_cache WHERE key=?").bind(key).first();
       if (hit) {
         translated.push(hit.translated);
@@ -2538,7 +2718,7 @@ async function translatePublicPage(env, params) {
         break;
       }
       try {
-        const response3 = await env.AI.run(MODEL, { text: piece, source_lang: srcLang, target_lang: target });
+        const response3 = await env.AI.run(MODEL2, { text: piece, source_lang: srcLang, target_lang: target });
         const text = typeof response3?.translated_text === "string" ? response3.translated_text.trim() : "";
         if (!text || text.length > 1400) {
           limited = true;
@@ -3706,13 +3886,39 @@ async function handleApi({ request, env, waitUntil }) {
     }
     if (seg[0] === "import" && method === "POST") {
       const form = await request.formData().catch(() => null);
-      const file = form?.get("file");
-      if (!file || typeof file === "string") return fail("\u6CA1\u6709\u6536\u5230\u6587\u4EF6\uFF08\u5B57\u6BB5\u540D\u5E94\u4E3A file\uFF09");
-      if (file.size > 5 * 1024 * 1024) return fail("\u538B\u7F29\u5305\u592A\u5927\u4E86\uFF08\u4E0A\u9650 5 MB\uFF09", 413);
-      if (!/\.zip$/i.test(file.name || "")) return fail("\u8BF7\u4E0A\u4F20 .zip \u538B\u7F29\u5305");
-      const result = await importZip(env, file, { skipExisting: form.get("skipExisting") === "1" });
+      const files = (form?.getAll("file") || []).filter((f) => typeof f !== "string");
+      if (!files.length) return fail("\u6CA1\u6709\u6536\u5230\u6587\u4EF6\uFF08\u5B57\u6BB5\u540D\u5E94\u4E3A file\uFF09");
+      const opts = { skipExisting: form.get("skipExisting") === "1" };
+      let result;
+      try {
+        if (files.length === 1 && /\.zip$/i.test(files[0].name || "")) {
+          if (files[0].size > 5 * 1024 * 1024) return fail("\u538B\u7F29\u5305\u592A\u5927\u4E86\uFF08\u4E0A\u9650 5 MB\uFF09", 413);
+          result = await importZip(env, files[0], opts);
+        } else if (files.length === 1 && /\.xml$/i.test(files[0].name || "")) {
+          if (files[0].size > 20 * 1024 * 1024) return fail("XML \u592A\u5927\u4E86\uFF08\u4E0A\u9650 20 MB\uFF09", 413);
+          result = await importWxr(env, files[0], opts);
+        } else if (files.every((f) => /\.(md|markdown)$/i.test(f.name || ""))) {
+          if (files.some((f) => f.size > 2 * 1024 * 1024)) return fail("\u5355\u4E2A Markdown \u6587\u4EF6\u4E0A\u9650 2 MB", 413);
+          result = await importMarkdownFiles(env, files, opts);
+        } else {
+          return fail("\u8BF7\u4E0A\u4F20 .zip \u538B\u7F29\u5305\u3001WordPress \u5BFC\u51FA\u7684 .xml\uFF0C\u6216 .md \u6587\u4EF6\uFF08\u53EF\u591A\u9009\uFF09");
+        }
+      } catch (err2) {
+        return fail(err2.message || "\u5BFC\u5165\u5931\u8D25");
+      }
       warm(result.imported.filter((p) => !p.draft).map((p) => p.slug));
       return json({ ...result, translation: env.AI ? "pending" : "unavailable" });
+    }
+    if (seg[0] === "ai-summary" && method === "POST") {
+      let body;
+      try {
+        body = JSON.parse(await readLimited(request, 262144));
+      } catch {
+        return fail("\u8BF7\u6C42\u5185\u5BB9\u8FC7\u5927\u6216\u683C\u5F0F\u4E0D\u6B63\u786E");
+      }
+      const markdown = String(body.markdown ?? body.content ?? "");
+      if (!markdown.trim()) return fail("\u6B63\u6587\u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u751F\u6210\u6458\u8981");
+      return json(await generateSummary(env, { title: String(body.title || ""), markdown }));
     }
     if (seg[0] === "media" && method === "POST") {
       const form = await request.formData().catch(() => null);
@@ -3867,7 +4073,11 @@ async function savePost(env, body) {
   const existing = await env.DB.prepare("SELECT created_at FROM posts WHERE slug = ?").bind(slug).first();
   const createdAt = body.createdAt || existing?.created_at || now;
   const cover = body.cover || guessCover(markdown);
-  const summary = body.summary || autoSummary2(markdown);
+  let summary = body.summary || "";
+  if (!summary && (body.autoSummary || env.AI_SUMMARY_AUTO === "1")) {
+    summary = (await generateSummary(env, { title: body.title, markdown })).summary;
+  }
+  if (!summary) summary = autoSummary2(markdown);
   const draft = body.draft ? 1 : 0;
   await env.DB.prepare(
     `INSERT INTO posts (slug,title,summary,tags,cover,content_md,content_html,toc,draft,words,minutes,views,created_at,updated_at)
