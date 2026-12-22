@@ -6,6 +6,8 @@
 
 在线演示：[notebook.kz.ci](https://notebook.kz.ci)
 
+![演示](docs/demo.gif)
+
 | 首页（暗色） | 首页（亮色） |
 | --- | --- |
 | ![首页暗色](docs/screenshots/home-dark.jpg) | ![首页亮色](docs/screenshots/home-light.jpg) |
@@ -20,7 +22,9 @@
 
 ## 项目功能
 
-- **写作**：Markdown 编辑、草稿、图片、标签、搜索、目录、ZIP 导入；支持批量删除文章。
+- **写作**：Markdown 编辑、草稿、图片、标签、搜索、目录；支持批量删除文章。
+- **一键导入**：ZIP（Markdown+图片）、WordPress 导出 XML（WXR）、Hexo / Markdown 文件（可多选），自动解析标题、日期、标签、分类与草稿状态。
+- **AI 摘要**：编辑器内一键用 Workers AI 生成文章摘要，摘要留空发布时可自动生成；无 AI 绑定时自动回退为正文截取。摘要显示在文章列表与文章页。
 - **页面**：首页、博客、导航、赞助和审核制留言板；内置十款主题、明暗模式和可设置模糊度的背景图。
 - **语言**：中英文界面，公开文章可通过 Workers AI 翻译并缓存到 D1；机器翻译有局限，见[语言](#中英文与自动翻译)。
 - **切换体验**：站内跳转时在当前页面显示轻量加载进度，并预读已有译文；仍使用普通页面导航，保留前进、后退和新标签页行为。
@@ -97,7 +101,7 @@ npm run deploy -- --project-name 你的Pages项目名 --branch 你的生产分�
 
 1. 打开 `/admin/`，在「设置」填写网站名称、介绍和规范域名；在「外观」选择主题、背景图与不透明度、模糊度。新主题「留白手记」采用窄版阅读布局与日期文章列表，可在内置主题中安装并启用。
 2. 在「文章」中选择「新建文章」或使用「写一条」。快捷发布的第一行作为标题；可输入 Markdown、标签并上传图片。发布后直接写入 D1，无需部署。
-3. 导入自己的 Markdown：选择「导入 ZIP」。ZIP 可包含 `.md` / `.markdown` 与相对路径引用的图片；支持 `title`、`slug`、`date`、`tags`、`summary`、`cover`、`draft` 等 frontmatter。
+3. 导入自己的文章：选择「一键导入」。支持 ZIP（`.md` / `.markdown` 与相对路径引用的图片，frontmatter 支持 `title`、`slug`、`date`、`tags`、`summary`、`cover`、`draft`）、WordPress 后台导出的 XML（WXR，含分类/标签/草稿状态，附件与修订版自动跳过）、Hexo 或通用 Markdown 文件多选（frontmatter 支持 `categories`、`abbrlink`）。
 4. 在「导航」添加网站，可每行一个网址或 `名称 | 网址 | 分类 | 描述` 批量粘贴，一次最多 100 条。在「设置」填写赞助链 / 网络和收款地址。
 
 **导入限制与风险**

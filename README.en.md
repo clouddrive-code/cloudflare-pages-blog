@@ -6,6 +6,8 @@
 
 Live demo: [notebook.kz.ci](https://notebook.kz.ci)
 
+![Demo](docs/demo.gif)
+
 | Home (dark) | Home (light) |
 | --- | --- |
 | ![Home dark](docs/screenshots/home-dark.jpg) | ![Home light](docs/screenshots/home-light.jpg) |
@@ -20,7 +22,9 @@ A single-admin personal blog running on Cloudflare Pages, with D1 for articles a
 
 ## Features
 
-- **Writing:** Markdown editor, drafts, images, tags, search, table of contents, ZIP import, and bulk post deletion.
+- **Writing:** Markdown editor, drafts, images, tags, search, table of contents, and bulk post deletion.
+- **One-click import:** ZIP (Markdown + images), WordPress export XML (WXR), and Hexo / Markdown files (multi-select), parsing titles, dates, tags, categories, and draft state automatically.
+- **AI summaries:** generate a post summary with Workers AI from the editor, or automatically on publish when the summary is left empty; falls back to an excerpt when no AI binding is configured. Summaries show on the post list and post page.
 - **Pages:** home, blog, links, support, and a moderated guestbook; ten themes, light/dark modes, and configurable background image opacity and blur.
 - **Languages:** Chinese and English UI; public posts can be translated with Workers AI and cached in D1. Machine translation has limitations; see [Languages](#languages-and-automatic-translation).
 - **Navigation:** a lightweight loading indicator and cached-translation prefetch keep the current page visible while preparing the next; normal browser navigation remains intact.
@@ -91,7 +95,7 @@ The command builds and deploys `public/`. The branch must match the Pages produc
 
 1. Open `/admin/`. Under Settings, configure the site title, introduction, and canonical origin. Under Appearance, choose a theme, background image, opacity, and blur. The bundled Quiet Journal theme uses a narrow reading column and a date-led article list.
 2. Under Posts, choose New post or use the quick-post form. The first line of a quick post becomes its title. Add Markdown, tags, and images; publishing writes to D1 without redeployment.
-3. To import Markdown, use Import ZIP. The archive may contain `.md` / `.markdown` files and their relative image references; frontmatter supports `title`, `slug`, `date`, `tags`, `summary`, `cover`, and `draft`.
+3. To import posts, use One-click import. It accepts a ZIP (`.md` / `.markdown` plus relative image references; frontmatter: `title`, `slug`, `date`, `tags`, `summary`, `cover`, `draft`), a WordPress export XML (WXR, including categories/tags/draft state; attachments and revisions are skipped), or multiple Hexo / Markdown files (frontmatter: `categories`, `abbrlink`).
 4. Under Links, add sites individually or paste up to 100 lines of `Name | URL | Category | Description`, or one URL per line. Under Settings, enter support networks and receiving addresses.
 
 **Import limits and risks**

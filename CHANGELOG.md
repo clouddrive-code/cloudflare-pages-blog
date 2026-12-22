@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added AI post summaries via Workers AI: one-click generation in the editor, optional auto-generation on publish when the summary is empty (`AI_SUMMARY_AUTO=1` forces it server-side), graceful excerpt fallback without an AI binding, shared daily AI budget with translation. Summaries now also display on the post page.
+- Added one-click import from WordPress export XML (WXR) and Hexo / Markdown files (multi-select, `categories`/`abbrlink` frontmatter), alongside the existing ZIP import; import reports imported/skipped counts.
+- Added an animated demo GIF (`docs/demo.gif`) to both READMEs.
+
 - Thanked freedns.me in the README acknowledgements for providing the domain service.
 
 - Organized the repository as `cloudflare-pages-blog`: added a project-structure/file-list document, generated theme and demo ZIP packages from source during build (no duplicate binaries in Git), and added a GitHub Actions workflow that automatically builds the Cloudflare Pages release ZIP (artifact on `main`, GitHub Release on `v*` tags).
