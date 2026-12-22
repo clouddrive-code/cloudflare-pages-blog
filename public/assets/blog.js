@@ -28,13 +28,26 @@
       const signature = JSON.stringify(posts.map(p => [p.slug, p.updatedAt]));
       const alreadyRendered = posts.length > 0 && listEl.dataset.snapshot === signature;
       delete listEl.dataset.snapshot;
-      if (!alreadyRendered) listEl.innerHTML = posts.length
-        ? posts.map(postCard).join('')
-        : `<div class="card empty-state" style="grid-column:1/-1">
+      if (!alreadyRendered) {
+        if (posts.length) {
+          const groups = new Map();
+          posts.forEach((post) => {
+            const year = new Date(post.createdAt).getFullYear();
+            if (!groups.has(year)) groups.set(year, []);
+            groups.get(year).push(post);
+          });
+          listEl.innerHTML = Array.from(groups.entries()).map(([year, items]) =>
+            `<section class="year-group"><h2>${year}年</h2>${items.map(postCard).join('')}</section>`
+          ).join('');
+          listEl.dataset.snapshot = signature;
+        } else {
+          listEl.innerHTML = `<div class="card empty-state" style="grid-column:1/-1">
              <div class="big">—</div>
              <p>没有找到匹配的文章${activeTag ? `（标签：${esc(activeTag)}）` : ''}。</p>
              <button class="btn btn-sm" id="reset-filter">清除筛选</button>
            </div>`;
+        }
+      }
       window.Blog.reveal(listEl.querySelectorAll('.post-card'));
       countEl.textContent = posts.length ? `共 ${posts.length} 篇` : '';
       const reset = document.getElementById('reset-filter');

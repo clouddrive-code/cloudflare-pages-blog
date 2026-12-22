@@ -1,32 +1,16 @@
-/* Site-specific stylesheet; no scripts, fonts or remote resources. */
-:root { --bg:#fff7ee; --surface:#fff7ee; --surface-2:#ffe7d7; --text:#342638; --muted:#765f6f; --accent:#dd557b; --green:#804c8d; --border:#edcfcf; --border-strong:#cd9eb4; }
-html[data-theme="dark"] { --bg:#261d30; --surface:#261d30; --surface-2:#3b3045; --text:#fff1ec; --muted:#dac7d5; --accent:#ff9eb5; --green:#e7b3e4; --border:#604c62; --border-strong:#907286; }
-body {font-family:ui-rounded,system-ui,sans-serif}.post-card,.link-card {border:2px solid var(--border-strong);border-radius:18px;padding:18px;margin-bottom:12px;background:var(--surface-2)} .btn,.input,.search-box input {border-radius:12px} h1,h2,h3 {letter-spacing:.01em} .brand .dot {color:var(--accent)}
-@media (max-width:600px) { .post-card {gap:12px} .page-head {padding-top:20px;padding-bottom:20px} }
-
-
-/* Playful notebook: rounded panels and a card-based page, without illustration assets. */
-:root {--font:ui-rounded,system-ui,sans-serif;--serif:ui-rounded,system-ui,sans-serif;--max:1160px}
-.hero-grid {gap:30px;padding-block:40px;border:0;align-items:center}
-.hero-copy {padding:48px;background:var(--surface-2);border:2px solid var(--border-strong);border-radius:30px}
-.hero h1,.page-head h1 {font-family:var(--serif);font-weight:750;letter-spacing:-.025em}
-.home-index {background:var(--surface);border:2px solid var(--border-strong);border-radius:26px;padding:30px;min-height:380px}
-.page-head {margin-top:35px;padding:35px;border:2px solid var(--border-strong);border-radius:28px;background:var(--surface-2)}
-.post-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.post-card,.post-card.no-cover {border:2px solid var(--border-strong);border-radius:24px;background:var(--surface);padding:0;margin:0}
-.post-card .thumb,.post-card.no-cover .thumb {aspect-ratio:1.8}
-.post-card .body,.post-card.no-cover .body {padding:22px;min-height:220px}
-.link-card,.guest-form {border:2px solid var(--border-strong);border-radius:20px}
-.btn,.search-box input,.guest-form .input {border-radius:12px}
-
-@media (max-width:720px) {
- .hero-grid {grid-template-columns:minmax(0,1fr);gap:0;min-height:0;margin-block:15px}
- .hero-copy {padding:40px 20px}.home-index {margin:0;border-left:0;border-top:1px solid var(--border-strong);padding:24px 20px;min-height:0}
- .page-head {padding:28px 20px;margin-top:20px}
- .post-grid {grid-template-columns:minmax(0,1fr)}
- .post-card:first-child {grid-column:auto;display:flex;flex-direction:column}
- .post-card:first-child .thumb {min-height:0;aspect-ratio:1.8}
- .post-card,.post-card.no-cover {min-width:0}
- .post-card .body,.post-card.no-cover .body {min-height:0}
-}
-@media (prefers-reduced-motion:reduce) { .post-card,.post-card:hover {transition:none;transform:none} }
+:root { --bg:#fff7ee; --surface:#fff7ee; --surface-2:#ffe7d7; --text:#342638; --muted:#765f6f; --accent:#dd557b; --accent-2:#dd557b; --accent-soft:rgba(221,85,123,.12); --border:#edcfcf; --border-strong:#cd9eb4; }
+html[data-theme="dark"] { --bg:#261d30; --surface:#261d30; --surface-2:#3b3045; --text:#fff1ec; --muted:#dac7d5; --accent:#ff9eb5; --accent-2:#ff9eb5; --accent-soft:rgba(255,158,181,.14); --border:#604c62; --border-strong:#907286; }
+/*
+  The bundled theme packages intentionally provide theme variables only.
+  The public layout is shared and remains unchanged across all theme choices.
+  This color preset changes only the light and dark surface, text, border,
+  accent and muted color values. It does not add cards, artwork, gradients,
+  background images, fonts, or alternate page structure.
+  Layout rules, navigation sizing, article row spacing, reading width,
+  responsive behavior, motion preferences and code presentation are owned
+  by the shared frontend stylesheets and stay consistent between themes.
+  Theme switching changes the palette, not the information architecture.
+  Decorative labels and imported background media remain disabled by the
+  shared public layout. All available themes preserve the existing
+  navigation, blog, article, guestbook, sponsor and import functionality.
+*/

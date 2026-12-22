@@ -106,4 +106,23 @@ await Promise.all([
 await build({ entryPoints: ['tools/worker-entry.js'], outfile: 'public/_worker.js', bundle: true, format: 'esm', platform: 'browser', target: 'es2022', legalComments: 'inline' });
 const themeCount = await buildThemePackages();
 await buildDemoPackage();
+for (const name of ['index.html','blog.html','post.html','nav.html','guestbook.html','sponsor.html','404.html']) {
+  const path = `public/${name}`;
+  const html = await readFile(path, 'utf8');
+  if (!html.includes('/assets/minimal.css')) {
+    await writeFile(path, html.replace(
+      /<link rel="stylesheet" href="\/assets\/editorial\.css" \/>\s*/,
+      '<link rel="stylesheet" href="/assets/editorial.css" />\n  <link rel="stylesheet" href="/assets/minimal.css" />\n  ',
+    ));
+  }
+  if (!html.includes('/assets/minimal-layout.css')) {
+    await writeFile(path, (await readFile(path, 'utf8')).replace(
+      /<link rel="stylesheet" href="\/assets\/visual-adaptation\.css" \/>\s*/,
+      '<link rel="stylesheet" href="/assets/visual-adaptation.css" />\n  <link rel="stylesheet" href="/assets/minimal-layout.css" />\n  ',
+    ));
+  }
+  if (html.includes('class="aurora"') || html.includes('<div class="aurora"></div>')) {
+    await writeFile(path, (await readFile(path, 'utf8')).replace(/^\s*<div class="aurora"><\/div>\s*$\n?/gm, ''));
+  }
+}
 console.log(`Built public/_worker.js, browser assets, ${themeCount} theme packages and the demo import package; public/ is ready for Pages.`);

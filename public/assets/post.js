@@ -91,8 +91,7 @@
       <div class="post-meta">
         <span>${fmtDate(post.createdAt)}</span><span class="sep">·</span>
         <span>${post.minutes} 分钟阅读</span><span class="sep">·</span>
-        <span>${post.words} 字</span>
-        ${post.views ? `<span class="sep">·</span><span>${post.views} 次浏览</span>` : ''}
+        ${(post.tags || []).length ? `<span>${(post.tags || []).slice(0, 3).join(' · ')}</span>` : ''}
       </div>
       ${post.summary ? `<p class="post-summary">${esc(post.summary)}</p>` : ''}
       <div class="post-tags" style="margin-top:14px">
