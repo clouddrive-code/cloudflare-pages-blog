@@ -178,11 +178,11 @@ function sessionCookie(token, { clear = false } = {}) {
   return `${COOKIE}=${clear ? "" : token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${clear ? 0 : MAX_AGE}`;
 }
 function safeEqual(a3, b) {
-  const x = String(a3 ?? "");
+  const x2 = String(a3 ?? "");
   const y = String(b ?? "");
-  if (x.length !== y.length) return false;
+  if (x2.length !== y.length) return false;
   let diff = 0;
-  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  for (let i2 = 0; i2 < x2.length; i2++) diff |= x2.charCodeAt(i2) ^ y.charCodeAt(i2);
   return diff === 0;
 }
 async function isAuthed(request, env) {
@@ -195,7 +195,7 @@ async function isAuthed(request, env) {
 // app/media.js
 var MAX_IMAGE = 500 * 1024;
 function imageType(bytes) {
-  const a3 = new Uint8Array(bytes), match = (sig, off = 0) => sig.every((x, i) => a3[i + off] === x);
+  const a3 = new Uint8Array(bytes), match = (sig, off = 0) => sig.every((x2, i2) => a3[i2 + off] === x2);
   if (match([137, 80, 78, 71, 13, 10, 26, 10])) return "image/png";
   if (match([255, 216, 255])) return "image/jpeg";
   if (match([71, 73, 70, 56])) return "image/gif";
@@ -229,7 +229,7 @@ function ghHeaders(env, accept = "application/vnd.github+json") {
 }
 function toBase64(a3) {
   let s = "";
-  for (let i = 0; i < a3.length; i += 8192) s += String.fromCharCode(...a3.subarray(i, i + 8192));
+  for (let i2 = 0; i2 < a3.length; i2 += 8192) s += String.fromCharCode(...a3.subarray(i2, i2 + 8192));
   return btoa(s);
 }
 async function storeImage(env, bytes) {
@@ -279,14 +279,14 @@ async function readImage(env, id) {
     const reader = r.body.getReader(), chunks = [];
     let n = 0;
     while (true) {
-      const x = await reader.read();
-      if (x.done) break;
-      n += x.value.length;
+      const x2 = await reader.read();
+      if (x2.done) break;
+      n += x2.value.length;
       if (n > MAX_IMAGE) {
         await reader.cancel();
         throw new Error("\u56FE\u7247\u8FC7\u5927");
       }
-      chunks.push(x.value);
+      chunks.push(x2.value);
     }
     bytes = new Uint8Array(n);
     let pos = 0;
@@ -310,9 +310,9 @@ async function unzip(buffer, limits = {}) {
   const view = new DataView(buffer);
   let eocd = -1;
   const minPos = Math.max(0, bytes.length - 66e3);
-  for (let i = bytes.length - 22; i >= minPos; i--) {
-    if (view.getUint32(i, true) === SIG_EOCD) {
-      eocd = i;
+  for (let i2 = bytes.length - 22; i2 >= minPos; i2--) {
+    if (view.getUint32(i2, true) === SIG_EOCD) {
+      eocd = i2;
       break;
     }
   }
@@ -322,7 +322,7 @@ async function unzip(buffer, limits = {}) {
   let totalRaw = 0;
   let offset = view.getUint32(eocd + 16, true);
   const entries = [];
-  for (let i = 0; i < count; i++) {
+  for (let i2 = 0; i2 < count; i2++) {
     if (view.getUint32(offset, true) !== SIG_CEN) break;
     const flags = view.getUint16(offset + 8, true);
     const method = view.getUint16(offset + 10, true);
@@ -439,8 +439,8 @@ function V(a3) {
 }
 function g(a3, e = "") {
   let t = typeof a3 == "string" ? a3 : a3.source, n = { replace: (r, s) => {
-    let i = typeof s == "string" ? s : s.source;
-    return i = i.replace(O.caret, "$1"), t = t.replace(r, i), n;
+    let i2 = typeof s == "string" ? s : s.source;
+    return i2 = i2.replace(O.caret, "$1"), t = t.replace(r, i2), n;
   }, getRegex: () => new RegExp(t, e) };
   return n;
 }
@@ -582,22 +582,22 @@ function He(a3) {
   return a3;
 }
 function me(a3, e) {
-  let n = a3.replace(O.findPipe, (r, s, i) => {
+  let n = a3.replace(O.findPipe, (r, s, i2) => {
     let o = false, l = s;
-    for (; --l >= 0 && i[l] === "\\"; ) o = !o;
+    for (; --l >= 0 && i2[l] === "\\"; ) o = !o;
     return o ? "|" : " |";
   }).split(O.splitPipe);
   if (O.tableContent.test(n[0]) || n.shift(), n.length > 0 && !O.tableContent.test(n[n.length - 1]) && n.pop(), e) if (n.length > e) n.splice(e);
   else for (; n.length < e; ) n.push("");
   for (let r = 0; r < n.length; r++) {
-    let s = n[r], i = s.search(O.tableContent);
-    if (i === -1) {
+    let s = n[r], i2 = s.search(O.tableContent);
+    if (i2 === -1) {
       n[r] = "";
       continue;
     }
     let o = s.length;
     for (; !O.tableContent.test(s[o - 1]); ) o--;
-    n[r] = s.slice(i, o).replace(O.slashPipe, "|");
+    n[r] = s.slice(i2, o).replace(O.slashPipe, "|");
   }
   return n;
 }
@@ -647,11 +647,11 @@ function Ze(a3) {
   for (let r = 0; r < n; r++) {
     let s = a3[r];
     if (s !== "*" && s !== "_" && s !== "~") continue;
-    let i = r === 0 ? `
+    let i2 = r === 0 ? `
 ` : a3[r - 1], o = r + 1;
     for (; o < n && a3[o] === s; ) o++;
-    i !== " " && i !== "	" && i !== `
-` && i !== "\r" && i !== "\f" && (s === "~" ? t = r : e[s] = r), r = o - 1;
+    i2 !== " " && i2 !== "	" && i2 !== `
+` && i2 !== "\r" && i2 !== "\f" && (s === "~" ? t = r : e[s] = r), r = o - 1;
   }
   return { maskedSrc: a3, lastPossibleEmStrongCloserIndex: e, lastPossibleDelCloserIndex: t };
 }
@@ -683,10 +683,10 @@ function mt(a3) {
   let e, t = false;
   return a3.map((n) => {
     if (t) return n;
-    let { depth: r, expanded: s, keptIndent: i, content: o } = Pn(n, e?.depth ?? 1 / 0);
+    let { depth: r, expanded: s, keptIndent: i2, content: o } = Pn(n, e?.depth ?? 1 / 0);
     if (e?.depth !== r && (e = void 0), e) {
       let c = O.blockquoteFenceClose.exec(o)?.[1];
-      return !c || c[0] !== e.marker[0] || c.length < e.marker.length ? i : (e = void 0, s);
+      return !c || c[0] !== e.marker[0] || c.length < e.marker.length ? i2 : (e = void 0, s);
     }
     if (t = O.blockquoteListItemStart.test(o), t) return n;
     let l = O.blockquoteFenceOpen.exec(o)?.[1];
@@ -695,12 +695,12 @@ function mt(a3) {
 `);
 }
 function Pn(a3, e) {
-  let t = 0, n = 0, r = 0, s = 0, i = "";
+  let t = 0, n = 0, r = 0, s = 0, i2 = "";
   for (; r < e; ) {
     let p = t, u = n;
     for (; a3[p] === " " || a3[p] === "	"; ) u += gt(a3[p], u), p++;
     if (a3[p] !== ">" || u - s > 3) break;
-    i += " ".repeat(u - n) + ">", r++, t = p + 1, n = u + 1, s = a3[t] === " " || a3[t] === "	" ? n + 1 : n;
+    i2 += " ".repeat(u - n) + ">", r++, t = p + 1, n = u + 1, s = a3[t] === " " || a3[t] === "	" ? n + 1 : n;
   }
   if (r === 0) return { depth: r, expanded: a3, keptIndent: a3, content: a3 };
   let o = "", l = "";
@@ -709,7 +709,7 @@ function Pn(a3, e) {
     o += " ".repeat(p), l += n < s && p > 1 ? " ".repeat(p) : a3[t], n += p, t++;
   }
   let c = a3.slice(t);
-  return { depth: r, expanded: i + o + c, keptIndent: i + l + c, content: " ".repeat(Math.max(0, n - s)) + c };
+  return { depth: r, expanded: i2 + o + c, keptIndent: i2 + l + c, content: " ".repeat(Math.max(0, n - s)) + c };
 }
 function gt(a3, e) {
   return a3 === "	" ? 4 - e % 4 : 1;
@@ -733,9 +733,9 @@ function yn(a3, e) {
   return t;
 }
 function bt(a3, e, t, n, r) {
-  let s = e.href, i = e.title || null, o = yn(a3[1], r), l = a3[0].charAt(0) === "!", c = n.state.inLink, p = n.state.linkEmitted, u = n.state.inRawBlock;
+  let s = e.href, i2 = e.title || null, o = yn(a3[1], r), l = a3[0].charAt(0) === "!", c = n.state.inLink, p = n.state.linkEmitted, u = n.state.inRawBlock;
   n.state.inLink = true, n.state.linkEmitted = false;
-  let x = n.inlineTokens(a3[1]), b = n.state.linkEmitted;
+  let x2 = n.inlineTokens(a3[1]), b = n.state.linkEmitted;
   if (n.state.linkEmitted = p, n.state.inLink = c, !l) {
     if (b) {
       n.state.inRawBlock = u;
@@ -743,22 +743,22 @@ function bt(a3, e, t, n, r) {
     }
     n.state.linkEmitted = true;
   }
-  return { type: l ? "image" : "link", raw: t, href: s, title: i, text: o, tokens: x };
+  return { type: l ? "image" : "link", raw: t, href: s, title: i2, text: o, tokens: x2 };
 }
 function Sn(a3, e, t, n) {
   let r = t.other.indentCodeCompensation.exec(a3);
   if (r === null) return e;
   let s = r[1].length;
   return e.split(`
-`).map((i) => {
-    let o = t.other.beginningSpace.exec(i);
-    if (o === null) return i;
+`).map((i2) => {
+    let o = t.other.beginningSpace.exec(i2);
+    if (o === null) return i2;
     let [l] = o, c = l.indexOf("	");
     if (c !== -1 && c < s) {
-      if (n) return " ".repeat(4 - s) + i.slice(c + 1);
-      if (a3[s] === "~") return i;
+      if (n) return " ".repeat(4 - s) + i2.slice(c + 1);
+      if (a3[s] === "~") return i2;
     }
-    return i.slice(Math.min(l.length, s));
+    return i2.slice(Math.min(l.length, s));
   }).join(`
 `);
 }
@@ -792,10 +792,10 @@ function Ot(a3, e, t, n) {
       }
     }
     if (e[r] !== "<") continue;
-    let s = a3.slice(t + r), i = n.inline.tag.exec(s) || n.inline.autolink.exec(s);
-    if (i) {
-      if (i[0].length > e.length - r) return true;
-      r += i[0].length - 1;
+    let s = a3.slice(t + r), i2 = n.inline.tag.exec(s) || n.inline.autolink.exec(s);
+    if (i2) {
+      if (i2[0].length > e.length - r) return true;
+      r += i2[0].length - 1;
     }
   }
   return false;
@@ -828,10 +828,10 @@ var L = class {
 `);
       let s = t[2];
       if (s) {
-        let i = 0, o = s.length;
-        for (; i < o && (s[i] === " " || s[i] === "	"); ) i++;
-        for (; o > i && (s[o - 1] === " " || s[o - 1] === "	"); ) o--;
-        s = s.slice(i, o).replace(this.rules.inline.anyPunctuation, "$1");
+        let i2 = 0, o = s.length;
+        for (; i2 < o && (s[i2] === " " || s[i2] === "	"); ) i2++;
+        for (; o > i2 && (s[o - 1] === " " || s[o - 1] === "	"); ) o--;
+        s = s.slice(i2, o).replace(this.rules.inline.anyPunctuation, "$1");
       }
       return { type: "code", raw: n, lang: s, text: r };
     }
@@ -858,7 +858,7 @@ var L = class {
     if (t) {
       let n = H(t[0], `
 `).split(`
-`), r = "", s = "", i = [];
+`), r = "", s = "", i2 = [];
       for (; n.length > 0; ) {
         let o = false, l = [], c;
         for (c = 0; c < n.length; c++) if (this.rules.other.blockquoteStart.test(n[c])) l.push(n[c]), o = true;
@@ -866,24 +866,24 @@ var L = class {
         else break;
         n = n.slice(c);
         let p = l.join(`
-`), x = (this.lexer.state.top && !this.lexer.state.inBlockquote && p.includes("	") ? mt(l) : p).replace(this.rules.other.blockquoteMarkerWhitespace, (m, w, T) => T.startsWith(" ") ? w + " " + T.slice(1) : w + Y(T, w.length)).replace(this.rules.other.blockquoteSetextReplace, `
+`), x2 = (this.lexer.state.top && !this.lexer.state.inBlockquote && p.includes("	") ? mt(l) : p).replace(this.rules.other.blockquoteMarkerWhitespace, (m, w, T) => T.startsWith(" ") ? w + " " + T.slice(1) : w + Y(T, w.length)).replace(this.rules.other.blockquoteSetextReplace, `
     $1`).replace(this.rules.other.blockquoteSetextReplace2, "");
         r = r ? `${r}
 ${p}` : p, s = s ? `${s}
-${x}` : x;
+${x2}` : x2;
         let b = this.lexer.state.top, f = this.lexer.state.inBlockquote, k = this.lexer.state.lastToken;
-        if (this.lexer.state.top = true, this.lexer.state.inBlockquote = true, this.lexer.blockTokens(x, i, true), this.lexer.state.top = b, this.lexer.state.inBlockquote = f, n.length === 0) break;
-        let h = i.length - 1;
-        for (; !this.options.pedantic && h >= 0 && i[h].type === "space"; ) h--;
-        let R = i[h], d = i.slice(h + 1).map((m) => m.raw).join("");
+        if (this.lexer.state.top = true, this.lexer.state.inBlockquote = true, this.lexer.blockTokens(x2, i2, true), this.lexer.state.top = b, this.lexer.state.inBlockquote = f, n.length === 0) break;
+        let h = i2.length - 1;
+        for (; !this.options.pedantic && h >= 0 && i2[h].type === "space"; ) h--;
+        let R = i2[h], d = i2.slice(h + 1).map((m) => m.raw).join("");
         if (R?.type === "code" || R?.type === "heading" || R?.type === "hr" || R?.type === "html" || R?.type === "table") break;
         if (R?.type === "blockquote") {
           let m = R, w = n.join(`
 `), T = m.raw + d + `
 ` + w.replace(this.rules.other.blockquoteSetextReplace2, "");
-          this.lexer.state.inBlockquote = true, this.lexer.state.lastToken = i[h - 1];
+          this.lexer.state.inBlockquote = true, this.lexer.state.lastToken = i2[h - 1];
           let z = this.blockquote(T);
-          this.lexer.state.inBlockquote = f, this.lexer.state.lastToken = k, i.splice(h, i.length - h, z);
+          this.lexer.state.inBlockquote = f, this.lexer.state.lastToken = k, i2.splice(h, i2.length - h, z);
           let M = T.slice(z.raw.length), A = M.startsWith(`
 `) ? M.slice(1) : M, $ = A ? A.split(`
 `).length : 0, q = $ ? n.slice(0, -$) : n;
@@ -895,9 +895,9 @@ ${q.join(`
           let m = R, w = ($) => ($.includes("	") ? $.replace(this.rules.other.blockquoteMarkerWhitespace, (le, G, C) => C.startsWith(" ") ? G + " " + C.slice(1) : G + Y(C, G.length)) : $).replace(this.rules.other.blockquoteSetextReplace2, ""), T = m.raw + d + `
 ` + w(n.join(`
 `));
-          this.lexer.state.inBlockquote = true, this.lexer.state.lastToken = i[h - 1];
+          this.lexer.state.inBlockquote = true, this.lexer.state.lastToken = i2[h - 1];
           let z = this.list(T);
-          this.lexer.state.top = b, this.lexer.state.inBlockquote = f, this.lexer.state.lastToken = k, i.splice(h, i.length - h, z);
+          this.lexer.state.top = b, this.lexer.state.inBlockquote = f, this.lexer.state.lastToken = k, i2.splice(h, i2.length - h, z);
           let M = m.raw.length + d.length, A = z.raw.length > M ? T.slice(M + 1, z.raw.length).split(`
 `).length : 0;
           if (A > 0) {
@@ -911,15 +911,15 @@ ${w($)}`;
           continue;
         }
       }
-      return { type: "blockquote", raw: r, tokens: i, text: s };
+      return { type: "blockquote", raw: r, tokens: i2, text: s };
     }
   }
   list(e) {
     let t = this.rules.block.list.exec(e);
     if (t) {
       if (!this.options.pedantic && this.lexer.state.lastToken?.type === "text" && !this.rules.other.listInterruptsParagraph.test(e)) return;
-      let n = e, r = () => n.length - e.length, s = t[1].trim(), i = s.length > 1, o = { type: "list", raw: "", ordered: i, start: i ? +s.slice(0, -1) : "", loose: false, items: [] };
-      s = i ? `\\d{1,9}\\${s.slice(-1)}` : `\\${s}`, this.options.pedantic && (s = i ? s : "[*+-]");
+      let n = e, r = () => n.length - e.length, s = t[1].trim(), i2 = s.length > 1, o = { type: "list", raw: "", ordered: i2, start: i2 ? +s.slice(0, -1) : "", loose: false, items: [] };
+      s = i2 ? `\\d{1,9}\\${s.slice(-1)}` : `\\${s}`, this.options.pedantic && (s = i2 ? s : "[*+-]");
       let l = this.rules.other.listItemRegex(s), c = false;
       for (; e; ) {
         let b = false, f = "";
@@ -998,12 +998,12 @@ ${m}`)) ? " ".repeat(we ? Q : D >= 0 && !Q ? 0 : 4) + m.trimStart() : m, Pe = !t
       if (p) p.raw = be(p.raw), p.text = be(p.text);
       else return;
       o.raw = be(n.slice(0, r()));
-      let u = [], x = this.lexer.state.top;
+      let u = [], x2 = this.lexer.state.top;
       for (let b of o.items) if (this.lexer.state.top = false, u.push(this.lexer.inlineQueue.length), b.tokens = this.lexer.blockTokens(b.text, []), !o.loose) {
         let f = b.tokens.filter((h) => h.type === "space"), k = f.length > 0 && f.some((h) => this.rules.other.anyLine.test(h.raw));
         o.loose = k;
       }
-      this.lexer.state.top = x;
+      this.lexer.state.top = x2;
       for (let b = 0; b < o.items.length; b++) {
         let f = o.items[b], k = f.tokens[0];
         if (f.task && (k?.type === "text" || k?.type === "paragraph")) {
@@ -1055,13 +1055,13 @@ ${m}`)) ? " ".repeat(we ? Q : D >= 0 && !Q ? 0 : 4) + m.trimStart() : m, Pe = !t
     if (!r || !this.rules.other.tableDelimiter.test(r[2])) return;
     t ??= me(r[1]), n ??= r[2].replace(this.rules.other.tableAlignChars, "").split("|");
     let s = this.rules.other.tableContent.test(r[3] ?? "") ? r[3].replace(this.rules.other.tableRowBlankLine, "").split(`
-`) : [], i = { type: "table", raw: H(r[0], `
+`) : [], i2 = { type: "table", raw: H(r[0], `
 `), header: [], align: [], rows: [] };
     if (t.length === n.length) {
-      for (let o of n) this.rules.other.tableAlignRight.test(o) ? i.align.push("right") : this.rules.other.tableAlignCenter.test(o) ? i.align.push("center") : this.rules.other.tableAlignLeft.test(o) ? i.align.push("left") : i.align.push(null);
-      for (let o = 0; o < t.length; o++) i.header.push({ text: t[o], tokens: this.lexer.inline(t[o]), header: true, align: i.align[o] });
-      for (let o of s) i.rows.push(me(o, i.header.length).map((l, c) => ({ text: l, tokens: this.lexer.inline(l), header: false, align: i.align[c] })));
-      return i;
+      for (let o of n) this.rules.other.tableAlignRight.test(o) ? i2.align.push("right") : this.rules.other.tableAlignCenter.test(o) ? i2.align.push("center") : this.rules.other.tableAlignLeft.test(o) ? i2.align.push("left") : i2.align.push(null);
+      for (let o = 0; o < t.length; o++) i2.header.push({ text: t[o], tokens: this.lexer.inline(t[o]), header: true, align: i2.align[o] });
+      for (let o of s) i2.rows.push(me(o, i2.header.length).map((l, c) => ({ text: l, tokens: this.lexer.inline(l), header: false, align: i2.align[c] })));
+      return i2;
     }
   }
   lheading(e) {
@@ -1121,8 +1121,8 @@ ${m}`)) ? " ".repeat(we ? Q : D >= 0 && !Q ? 0 : 4) + m.trimStart() : m, Pe = !t
           n[2] = n[2].substring(0, c), n[0] = n[0].substring(0, u).trim(), n[3] = "";
         }
       }
-      let i = H(n[0].slice(0, -1), "\\");
-      if ((n[0].length - i.length) % 2 === 0) return;
+      let i2 = H(n[0].slice(0, -1), "\\");
+      if ((n[0].length - i2.length) % 2 === 0) return;
       let o = n[2], l = "";
       if (this.options.pedantic) {
         let c = this.rules.other.pedanticHrefTitle.exec(o);
@@ -1138,26 +1138,26 @@ ${m}`)) ? " ".repeat(we ? Q : D >= 0 && !Q ? 0 : 4) + m.trimStart() : m, Pe = !t
     if ((r = this.rules.inline.reflink.exec(e)) || (r = this.rules.inline.nolink.exec(e))) {
       let s = r[0].charAt(0) === "!" ? 2 : 1;
       if (!this.options.pedantic && Ot(e, r[1], s, this.rules)) return;
-      let i = t[ae(r[2] || r[1], this.options.pedantic)];
-      if (!i) {
+      let i2 = t[ae(r[2] || r[1], this.options.pedantic)];
+      if (!i2) {
         let o = r[0].charAt(0);
         return { type: "text", raw: o, text: o };
       }
-      return bt(r, i, r[0], this.lexer, this.rules);
+      return bt(r, i2, r[0], this.lexer, this.rules);
     }
   }
   emStrong(e, t, n = "") {
     let r = this.rules.inline.emStrongLDelim.exec(e);
     if (!r || !r[1] && !r[2] && !r[3] && !r[4]) return;
-    let s = r[0][0], i = n === s, o = t.length - e.length, l = o;
+    let s = r[0][0], i2 = n === s, o = t.length - e.length, l = o;
     for (; !this.options.pedantic && l > 0 && t[l - 1] === s; ) l--;
     let c = [...t.slice(Math.max(0, l - 2), l)].at(-1) ?? "", p = c === "*" || c === "_" || this.rules.inline.punctuation.test(c);
     l < o && (n = c);
     let u = l < o ? p : n === "*" || n === "_" || this.rules.inline.punctuation.test(n);
     if (r[4] && this.rules.other.unicodeAlphaNumeric.test(n)) return;
-    let x = r[1] || r[3] || "";
-    if (!x || !n || u) {
-      let b = [...r[0]].length - 1, f, k, h = b, R = 0, d = 0, m = 0, w = 0, T = s === "*" ? "_" : "*", z = o - l + b, M = !this.options.pedantic && !!c.trim() && (!!x || s === "*" && !p);
+    let x2 = r[1] || r[3] || "";
+    if (!x2 || !n || u) {
+      let b = [...r[0]].length - 1, f, k, h = b, R = 0, d = 0, m = 0, w = 0, T = s === "*" ? "_" : "*", z = o - l + b, M = !this.options.pedantic && !!c.trim() && (!!x2 || s === "*" && !p);
       if (s !== "*" && s !== "_") return;
       let A = s === "*" ? this.rules.inline.emStrongRDelimAst : this.rules.inline.emStrongRDelimUnd, $ = Re(this, t, s), q = t.length - e.length + b;
       if ($ < q) return;
@@ -1175,7 +1175,7 @@ ${m}`)) ? " ".repeat(we ? Q : D >= 0 && !Q ? 0 : 4) + m.trimStart() : m, Pe = !t
           h += k;
           continue;
         } else if ((r[5] || r[6] || M && G) && z % 3 && !((z + k) % 3)) {
-          if (i && (r[5] || r[6])) break;
+          if (i2 && (r[5] || r[6])) break;
           C ? (R -= k, d -= k) : (R += k, !this.options.pedantic && (r[5] || r[6]) && (d += k, m = k));
           continue;
         }
@@ -1211,19 +1211,19 @@ ${m}`)) ? " ".repeat(we ? Q : D >= 0 && !Q ? 0 : 4) + m.trimStart() : m, Pe = !t
     let r = this.rules.inline.delLDelim.exec(e);
     if (!r) return;
     if (!(r[1] || "") || !n || this.rules.inline.punctuation.test(n)) {
-      let i = [...r[0]].length - 1, o, l, c = i, p = this.rules.inline.delRDelim, u = Oe(this, t), x = t.length - e.length + i;
-      if (u < x) return;
-      t = t.slice(-1 * e.length + i);
-      let b = u - x;
+      let i2 = [...r[0]].length - 1, o, l, c = i2, p = this.rules.inline.delRDelim, u = Oe(this, t), x2 = t.length - e.length + i2;
+      if (u < x2) return;
+      t = t.slice(-1 * e.length + i2);
+      let b = u - x2;
       for (p.lastIndex = 0; (r = p.exec(t)) !== null && !(r.index > b); ) {
-        if (o = r[1] || r[2] || r[3] || r[4] || r[5] || r[6], !o || (l = [...o].length, l !== i)) continue;
+        if (o = r[1] || r[2] || r[3] || r[4] || r[5] || r[6], !o || (l = [...o].length, l !== i2)) continue;
         if (r[3] || r[4]) {
           c += l;
           continue;
         }
         if (c -= l, c > 0) continue;
         l = Math.min(l, l + c);
-        let f = [...r[0]][0].length, k = e.slice(0, i + r.index + f + l), h = k.slice(i, -i);
+        let f = [...r[0]][0].length, k = e.slice(0, i2 + r.index + f + l), h = k.slice(i2, -i2);
         return { type: "del", raw: k, text: h, tokens: this.lexer.inlineTokens(h) };
       }
     }
@@ -1294,7 +1294,7 @@ var _ = class a {
     this.tokenizer.lexer = this;
     let r = this.state.lastToken;
     this.options.pedantic && (e = e.replace(O.tabCharGlobal, "    ").replace(O.spaceLine, ""));
-    let s = 1 / 0, i, o = this.options.gfm && !this.options.pedantic && this.tokenizer.paragraph === L.prototype.paragraph;
+    let s = 1 / 0, i2, o = this.options.gfm && !this.options.pedantic && this.tokenizer.paragraph === L.prototype.paragraph;
     for (; e; ) {
       if (e.length < s) s = e.length;
       else {
@@ -1363,17 +1363,17 @@ var _ = class a {
       }
       let c = e;
       if (this.options.extensions?.startBlock) {
-        let p = 1 / 0, u = e.slice(1), x;
+        let p = 1 / 0, u = e.slice(1), x2;
         this.options.extensions.startBlock.forEach((b) => {
-          x = b.call({ lexer: this }, u), typeof x == "number" && x >= 0 && (p = Math.min(p, x));
+          x2 = b.call({ lexer: this }, u), typeof x2 == "number" && x2 >= 0 && (p = Math.min(p, x2));
         }), p < 1 / 0 && p >= 0 && (c = e.substring(0, p + 1));
       }
       if (this.state.top && (l = this.tokenizer.paragraph(c))) {
         let p = t.at(-1);
-        (n || p === i && o) && p?.type === "paragraph" ? (p.raw += (p.raw.endsWith(`
+        (n || p === i2 && o) && p?.type === "paragraph" ? (p.raw += (p.raw.endsWith(`
 `) ? "" : `
 `) + l.raw, p.text += `
-` + l.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = p.text, i = p) : (t.push(l), i = l), n = c.length !== e.length, e = e.substring(l.raw.length);
+` + l.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = p.text, i2 = p) : (t.push(l), i2 = l), n = c.length !== e.length, e = e.substring(l.raw.length);
         continue;
       }
       if (l = this.tokenizer.text(e)) {
@@ -1426,7 +1426,7 @@ var _ = class a {
     }
   }
   #n(e, t, n) {
-    let r = this.tokenizer.url === L.prototype.url && this.tokenizer.inlineText === L.prototype.inlineText && ht(this.tokenizer.rules.inline), s = e.length, i = r && e.includes("@") ? e.matchAll(r.bare) : void 0, o = i?.next().value, l = false, c = "", p = 1 / 0;
+    let r = this.tokenizer.url === L.prototype.url && this.tokenizer.inlineText === L.prototype.inlineText && ht(this.tokenizer.rules.inline), s = e.length, i2 = r && e.includes("@") ? e.matchAll(r.bare) : void 0, o = i2?.next().value, l = false, c = "", p = 1 / 0;
     for (; e; ) {
       if (e.length < p) p = e.length;
       else {
@@ -1454,23 +1454,23 @@ var _ = class a {
         u.type === "text" && h?.type === "text" ? (h.raw += u.raw, h.text += u.text) : n.push(u);
         continue;
       }
-      let x = e[0];
-      if (x === "*" || x === "_") {
+      let x2 = e[0];
+      if (x2 === "*" || x2 === "_") {
         let h = t.length - e.length;
-        if (Re(this.tokenizer, t, x) <= h) {
+        if (Re(this.tokenizer, t, x2) <= h) {
           let d = 1;
-          for (; d < e.length && e.charCodeAt(d) === x.charCodeAt(0); ) d++;
+          for (; d < e.length && e.charCodeAt(d) === x2.charCodeAt(0); ) d++;
           let m = e.substring(0, d), w = n.at(-1);
-          w?.type === "text" && !!w.escaped === this.state.inRawBlock ? (w.raw += m, w.text += m) : n.push({ type: "text", raw: m, text: m, escaped: this.state.inRawBlock }), e = e.substring(d), c = x, l = true;
+          w?.type === "text" && !!w.escaped === this.state.inRawBlock ? (w.raw += m, w.text += m) : n.push({ type: "text", raw: m, text: m, escaped: this.state.inRawBlock }), e = e.substring(d), c = x2, l = true;
           continue;
         }
-      } else if (x === "~") {
+      } else if (x2 === "~") {
         let h = t.length - e.length;
         if (Oe(this.tokenizer, t) <= h) {
           let d = 1;
           for (; d < e.length && e.charCodeAt(d) === 126; ) d++;
           let m = e.substring(0, d), w = n.at(-1);
-          w?.type === "text" && !!w.escaped === this.state.inRawBlock ? (w.raw += m, w.text += m) : n.push({ type: "text", raw: m, text: m, escaped: this.state.inRawBlock }), e = e.substring(d), c = x, l = true;
+          w?.type === "text" && !!w.escaped === this.state.inRawBlock ? (w.raw += m, w.text += m) : n.push({ type: "text", raw: m, text: m, escaped: this.state.inRawBlock }), e = e.substring(d), c = x2, l = true;
           continue;
         }
       }
@@ -1495,9 +1495,9 @@ var _ = class a {
         continue;
       }
       let b = 1 / 0, f = 1 / 0;
-      if (i && !this.state.inLink) {
+      if (i2 && !this.state.inLink) {
         let h = s - e.length;
-        for (; o && o.index + o[0].length <= h; ) o = i.next().value;
+        for (; o && o.index + o[0].length <= h; ) o = i2.next().value;
         o && (b = o.index + o[1].length - h, f = o.index + o[0].length - h);
       }
       if (!this.state.inLink && (!r || b <= 0 || r.urlStart.test(e)) && (u = this.tokenizer.url(e))) {
@@ -1529,9 +1529,9 @@ var _ = class a {
     return n;
   }
   #s(e, t) {
-    let { blockSkip: n, tag: r, autolink: s } = this.tokenizer.rules.inline, i = "", o = 0, l, c = t.lastIndexOf(">"), p;
+    let { blockSkip: n, tag: r, autolink: s } = this.tokenizer.rules.inline, i2 = "", o = 0, l, c = t.lastIndexOf(">"), p;
     for (n.lastIndex = 0; l = n.exec(e); ) {
-      let u = l.index + (l[2] ? l[2].length : 0), x = l.index + l[0].length;
+      let u = l.index + (l[2] ? l[2].length : 0), x2 = l.index + l[0].length;
       if (e.charAt(u) === "<") {
         if (l[0] === "<" && (p ??= [t.lastIndexOf("-->"), t.lastIndexOf("?>"), t.lastIndexOf("]]>")]), u > c || p && l[0] === "<" && (t.startsWith("<!--", u) && p[0] < u || t.startsWith("<?", u) && p[1] < u || t.startsWith("<![CDATA[", u) && p[2] < u)) {
           n.lastIndex = u + 1;
@@ -1542,21 +1542,21 @@ var _ = class a {
           n.lastIndex = u + 1;
           continue;
         }
-        x = u + f[0].length, n.lastIndex = x;
+        x2 = u + f[0].length, n.lastIndex = x2;
       }
-      i += e.slice(o, u) + "[" + "a".repeat(x - u - 2) + "]", o = x;
+      i2 += e.slice(o, u) + "[" + "a".repeat(x2 - u - 2) + "]", o = x2;
     }
-    return i + e.slice(o);
+    return i2 + e.slice(o);
   }
   #i(e) {
     let t = e;
     if (this.tokens.links && e.includes("[")) {
       let n = this.tokenizer.rules.inline.reflinkSearch, r = (s) => {
-        let i = s.lastIndexOf("[");
-        if (!Object.hasOwn(this.tokens.links, ae(s.slice(i + 1, -1), this.options.pedantic))) return s;
-        if (i > 1 && s.charAt(0) !== "!") {
-          let o = s.slice(1, i - 1);
-          if (this.#e(o)) return "[" + o.replace(n, r) + "][" + "a".repeat(s.length - i - 2) + "]";
+        let i2 = s.lastIndexOf("[");
+        if (!Object.hasOwn(this.tokens.links, ae(s.slice(i2 + 1, -1), this.options.pedantic))) return s;
+        if (i2 > 1 && s.charAt(0) !== "!") {
+          let o = s.slice(1, i2 - 1);
+          if (this.#e(o)) return "[" + o.replace(n, r) + "][" + "a".repeat(s.length - i2 - 2) + "]";
         }
         return "[" + "a".repeat(s.length - 2) + "]";
       };
@@ -1575,14 +1575,14 @@ function We(a3, e = false) {
   for (let n = 0; n < a3.length; n++) {
     let r = a3[n], s = r;
     if (r.type === "codespan" || r.type === "escape" || e && r.type === "text") {
-      let i = S(r.text, true);
-      i !== r.text && (s = { ...r, text: i });
+      let i2 = S(r.text, true);
+      i2 !== r.text && (s = { ...r, text: i2 });
     } else if (r.type === "link" && r.autolink) {
-      let i = S(r.text, true), o = r.tokens, l = o && (o.length === 1 && o[0].type === "text" && o[0].text === r.text ? i !== r.text ? [{ ...o[0], text: i }] : o : We(o, true));
-      (i !== r.text || l !== o) && (s = l !== o ? { ...r, text: i, tokens: l } : { ...r, text: i });
+      let i2 = S(r.text, true), o = r.tokens, l = o && (o.length === 1 && o[0].type === "text" && o[0].text === r.text ? i2 !== r.text ? [{ ...o[0], text: i2 }] : o : We(o, true));
+      (i2 !== r.text || l !== o) && (s = l !== o ? { ...r, text: i2, tokens: l } : { ...r, text: i2 });
     } else if ("tokens" in r && r.tokens) {
-      let i = We(r.tokens, e);
-      i !== r.tokens && (s = { ...r, tokens: i });
+      let i2 = We(r.tokens, e);
+      i2 !== r.tokens && (s = { ...r, tokens: i2 });
     }
     s !== r ? (t || (t = a3.slice(0, n)), t.push(s)) : t && t.push(r);
   }
@@ -1629,8 +1629,8 @@ ${this.parser.parse(e)}</blockquote>
       let l = e.items[o];
       r += this.listitem(l);
     }
-    let s = t ? "ol" : "ul", i = t && n !== 1 ? ' start="' + n + '"' : "";
-    return "<" + s + i + `>
+    let s = t ? "ol" : "ul", i2 = t && n !== 1 ? ' start="' + n + '"' : "";
+    return "<" + s + i2 + `>
 ` + r + "</" + s + `>
 `;
   }
@@ -1651,9 +1651,9 @@ ${this.parser.parse(e)}</blockquote>
     t += this.tablerow({ text: n });
     let r = "";
     for (let s = 0; s < e.rows.length; s++) {
-      let i = e.rows[s];
+      let i2 = e.rows[s];
       n = "";
-      for (let o = 0; o < i.length; o++) n += this.tablecell(i[o]);
+      for (let o = 0; o < i2.length; o++) n += this.tablecell(i2[o]);
       r += this.tablerow({ text: n });
     }
     return r && (r = `<tbody>${r}</tbody>`), `<table>
@@ -1688,19 +1688,19 @@ ${e}</tr>
     return `<del>${this.parser.parseInline(e)}</del>`;
   }
   link({ href: e, title: t, text: n, tokens: r, autolink: s }) {
-    let i = s ? S(n, true) : this.parser.parseInline(r), o = He(e);
-    if (o === null) return i;
+    let i2 = s ? S(n, true) : this.parser.parseInline(r), o = He(e);
+    if (o === null) return i2;
     e = S(o, s);
     let l = '<a href="' + e + '"';
-    return t && (l += ' title="' + S(t) + '"'), l += ">" + i + "</a>", l;
+    return t && (l += ' title="' + S(t) + '"'), l += ">" + i2 + "</a>", l;
   }
   image({ href: e, title: t, text: n, tokens: r }) {
     r && (n = this.parser.parseInline(We(r), this.parser.textRenderer));
     let s = He(e);
     if (s === null) return S(n);
     e = s;
-    let i = `<img src="${S(e)}" alt="${S(n)}"`;
-    return t && (i += ` title="${S(t)}"`), i += ">", i;
+    let i2 = `<img src="${S(e)}" alt="${S(n)}"`;
+    return t && (i2 += ` title="${S(t)}"`), i2 += ">", i2;
   }
   text(e) {
     return "tokens" in e && e.tokens ? this.parser.parseInline(e.tokens) : "escaped" in e && e.escaped ? e.text : S(e.text);
@@ -1765,58 +1765,58 @@ var I = class a2 {
           continue;
         }
       }
-      let i = r;
-      switch (i.type) {
+      let i2 = r;
+      switch (i2.type) {
         case "space": {
-          t += this.renderer.space(i);
+          t += this.renderer.space(i2);
           break;
         }
         case "hr": {
-          t += this.renderer.hr(i);
+          t += this.renderer.hr(i2);
           break;
         }
         case "heading": {
-          t += this.renderer.heading(i);
+          t += this.renderer.heading(i2);
           break;
         }
         case "code": {
-          t += this.renderer.code(i);
+          t += this.renderer.code(i2);
           break;
         }
         case "table": {
-          t += this.renderer.table(i);
+          t += this.renderer.table(i2);
           break;
         }
         case "blockquote": {
-          t += this.renderer.blockquote(i);
+          t += this.renderer.blockquote(i2);
           break;
         }
         case "list": {
-          t += this.renderer.list(i);
+          t += this.renderer.list(i2);
           break;
         }
         case "checkbox": {
-          t += this.renderer.checkbox(i);
+          t += this.renderer.checkbox(i2);
           break;
         }
         case "html": {
-          t += this.renderer.html(i);
+          t += this.renderer.html(i2);
           break;
         }
         case "def": {
-          t += this.renderer.def(i);
+          t += this.renderer.def(i2);
           break;
         }
         case "paragraph": {
-          t += this.renderer.paragraph(i);
+          t += this.renderer.paragraph(i2);
           break;
         }
         case "text": {
-          t += this.renderer.text(i);
+          t += this.renderer.text(i2);
           break;
         }
         default: {
-          let o = 'Token with "' + i.type + '" type was not found.';
+          let o = 'Token with "' + i2.type + '" type was not found.';
           if (this.options.silent) return console.error(o), "";
           throw new Error(o);
         }
@@ -1828,9 +1828,9 @@ var I = class a2 {
     t.parser = this;
     let n = "";
     for (let r = 0; r < e.length; r++) {
-      let s = e[r], i = this.options.extensions?.renderers;
-      if (i && Object.hasOwn(i, s.type) && i[s.type]) {
-        let l = i[s.type].call({ parser: this }, s);
+      let s = e[r], i2 = this.options.extensions?.renderers;
+      if (i2 && Object.hasOwn(i2, s.type) && i2[s.type]) {
+        let l = i2[s.type].call({ parser: this }, s);
         if (l !== false || !["escape", "html", "link", "image", "checkbox", "strong", "em", "codespan", "br", "del", "text"].includes(s.type)) {
           n += l === false ? "" : l ?? "";
           continue;
@@ -1948,24 +1948,24 @@ var fe = class {
     let r = [];
     for (let s of e) switch (X(r, t.call(this, s)), s.type) {
       case "table": {
-        let i = s;
-        for (let o of i.header) X(r, this.walkTokensWithExtensions(o.tokens, t, n));
-        for (let o of i.rows) for (let l of o) X(r, this.walkTokensWithExtensions(l.tokens, t, n));
+        let i2 = s;
+        for (let o of i2.header) X(r, this.walkTokensWithExtensions(o.tokens, t, n));
+        for (let o of i2.rows) for (let l of o) X(r, this.walkTokensWithExtensions(l.tokens, t, n));
         break;
       }
       case "list": {
-        let i = s;
-        X(r, this.walkTokensWithExtensions(i.items, t, n));
+        let i2 = s;
+        X(r, this.walkTokensWithExtensions(i2.items, t, n));
         break;
       }
       default: {
-        let i = s, o = n?.childTokens && Object.hasOwn(n.childTokens, i.type) ? n.childTokens[i.type] : void 0;
+        let i2 = s, o = n?.childTokens && Object.hasOwn(n.childTokens, i2.type) ? n.childTokens[i2.type] : void 0;
         o ? o.forEach((l) => {
-          if (i[l]) {
-            let c = i[l].flat(1 / 0);
+          if (i2[l]) {
+            let c = i2[l].flat(1 / 0);
             X(r, this.walkTokensWithExtensions(c, t, n));
           }
-        }) : i.tokens && X(r, this.walkTokensWithExtensions(i.tokens, t, n));
+        }) : i2.tokens && X(r, this.walkTokensWithExtensions(i2.tokens, t, n));
       }
     }
     return r;
@@ -1977,24 +1977,24 @@ var fe = class {
       if (r.async = this.defaults.async || r.async || false, n.extensions && (n.extensions.forEach((s) => {
         if (!s.name) throw new Error("extension name required");
         if ("renderer" in s && s.renderer) {
-          let i = s.renderer, o = t.renderers[s.name];
+          let i2 = s.renderer, o = t.renderers[s.name];
           o ? t.renderers[s.name] = function(...l) {
-            let c = i.apply(this, l);
+            let c = i2.apply(this, l);
             return c === false && (c = o.apply(this, l)), c;
-          } : t.renderers[s.name] = i;
+          } : t.renderers[s.name] = i2;
         }
         if ("tokenizer" in s && s.tokenizer) {
           if (!s.level || s.level !== "block" && s.level !== "inline") throw new Error("extension level must be 'block' or 'inline'");
-          let i = t[s.level];
-          i ? i.unshift(s.tokenizer) : t[s.level] = [s.tokenizer], s.start && (s.level === "block" ? t.startBlock ? t.startBlock.push(s.start) : t.startBlock = [s.start] : s.level === "inline" && (t.startInline ? t.startInline.push(s.start) : t.startInline = [s.start]));
+          let i2 = t[s.level];
+          i2 ? i2.unshift(s.tokenizer) : t[s.level] = [s.tokenizer], s.start && (s.level === "block" ? t.startBlock ? t.startBlock.push(s.start) : t.startBlock = [s.start] : s.level === "inline" && (t.startInline ? t.startInline.push(s.start) : t.startInline = [s.start]));
         }
         "childTokens" in s && s.childTokens && (t.childTokens[s.name] = s.childTokens);
       }), r.extensions = t), n.renderer) {
         let s = this.defaults.renderer || new j(this.defaults);
-        for (let i in n.renderer) {
-          if (!(i in s) || i in Object.prototype) throw new Error(`renderer '${i}' does not exist`);
-          if (In.has(i)) continue;
-          let o = i, l = n.renderer[o];
+        for (let i2 in n.renderer) {
+          if (!(i2 in s) || i2 in Object.prototype) throw new Error(`renderer '${i2}' does not exist`);
+          if (In.has(i2)) continue;
+          let o = i2, l = n.renderer[o];
           if (l === void 0) continue;
           let c = s[o];
           s[o] = (...p) => {
@@ -2006,10 +2006,10 @@ var fe = class {
       }
       if (n.tokenizer) {
         let s = this.defaults.tokenizer || new L(this.defaults);
-        for (let i in n.tokenizer) {
-          if (!(i in s) || i in Object.prototype) throw new Error(`tokenizer '${i}' does not exist`);
-          if (Cn.has(i)) continue;
-          let o = i, l = n.tokenizer[o];
+        for (let i2 in n.tokenizer) {
+          if (!(i2 in s) || i2 in Object.prototype) throw new Error(`tokenizer '${i2}' does not exist`);
+          if (Cn.has(i2)) continue;
+          let o = i2, l = n.tokenizer[o];
           if (l === void 0) continue;
           let c = s[o];
           s[o] = (...p) => {
@@ -2021,22 +2021,22 @@ var fe = class {
       }
       if (n.hooks) {
         let s = this.defaults.hooks || new B();
-        for (let i in n.hooks) {
-          if (!(i in s) || i in Object.prototype) throw new Error(`hook '${i}' does not exist`);
-          if ($n.has(i)) continue;
-          let o = i, l = n.hooks[o];
+        for (let i2 in n.hooks) {
+          if (!(i2 in s) || i2 in Object.prototype) throw new Error(`hook '${i2}' does not exist`);
+          if ($n.has(i2)) continue;
+          let o = i2, l = n.hooks[o];
           if (l === void 0) continue;
           let c = s[o];
-          if (B.passThroughHooks.has(i)) {
-            let p = B.passThroughHooksRespectAsync.has(i);
+          if (B.passThroughHooks.has(i2)) {
+            let p = B.passThroughHooksRespectAsync.has(i2);
             s[o] = function(u) {
-              let x = (this && typeof this == "object" ? "options" in this && this.options ? this : "lexer" in this ? this.lexer?.options?.hooks : void 0 : void 0) ?? s;
-              if (p && x.options.async) return (async () => {
-                let f = await l.call(x, u);
-                return c.call(x, f);
+              let x2 = (this && typeof this == "object" ? "options" in this && this.options ? this : "lexer" in this ? this.lexer?.options?.hooks : void 0 : void 0) ?? s;
+              if (p && x2.options.async) return (async () => {
+                let f = await l.call(x2, u);
+                return c.call(x2, f);
               })();
-              let b = l.call(x, u);
-              return c.call(x, b);
+              let b = l.call(x2, u);
+              return c.call(x2, b);
             };
           } else s[o] = function(...p) {
             let u = this && typeof this == "object" && this.options ? this : s;
@@ -2044,17 +2044,17 @@ var fe = class {
               let b = await l.apply(u, p);
               return b === false && (b = await c.apply(u, p)), b;
             })();
-            let x = l.apply(u, p);
-            return x === false && (x = c.apply(u, p)), x;
+            let x2 = l.apply(u, p);
+            return x2 === false && (x2 = c.apply(u, p)), x2;
           };
         }
         r.hooks = s;
       }
       if (n.walkTokens) {
-        let s = this.defaults.walkTokens, i = n.walkTokens;
+        let s = this.defaults.walkTokens, i2 = n.walkTokens;
         r.walkTokens = function(o) {
           let l = [];
-          return X(l, i.call(this, o)), s && X(l, s.call(this, o)), l;
+          return X(l, i2.call(this, o)), s && X(l, s.call(this, o)), l;
         };
       }
       this.defaults = { ...this.defaults, ...r };
@@ -2071,23 +2071,23 @@ var fe = class {
   }
   #t(e) {
     return (n, r) => {
-      let s = { ...r }, i = { ...this.defaults, ...s }, o = this.#n(!!i.silent, !!i.async);
+      let s = { ...r }, i2 = { ...this.defaults, ...s }, o = this.#n(!!i2.silent, !!i2.async);
       if (this.defaults.async === true && s.async === false) return o(new Error("marked(): The async option was set to true by an extension. Remove async: false from the parse options object to return a Promise."));
       if (typeof n > "u" || n === null) return o(new Error("marked(): input parameter is undefined or null"));
       if (typeof n != "string") return o(new Error("marked(): input parameter is of type " + Object.prototype.toString.call(n) + ", string expected"));
-      if (i.hooks && ((i.async || this.#e || i.hooks !== this.defaults.hooks) && Object.getPrototypeOf(i.hooks) === B.prototype && (i.hooks = Object.assign(Object.create(B.prototype), i.hooks)), i.hooks.options = i, i.hooks.block = e), i.async) return (async () => {
-        let c = i.hooks ? await i.hooks.preprocess(n) : n, u = await (i.hooks ? await i.hooks.provideLexer(e) : e ? _.lex : _.lexInline)(c, i), x = i.hooks ? await i.hooks.processAllTokens(u) : u;
-        i.walkTokens && await Promise.all(this.walkTokensWithExtensions(x, i.walkTokens, i.extensions));
-        let f = await (i.hooks ? await i.hooks.provideParser(e) : e ? I.parse : I.parseInline)(x, i);
-        return i.hooks ? await i.hooks.postprocess(f) : f;
+      if (i2.hooks && ((i2.async || this.#e || i2.hooks !== this.defaults.hooks) && Object.getPrototypeOf(i2.hooks) === B.prototype && (i2.hooks = Object.assign(Object.create(B.prototype), i2.hooks)), i2.hooks.options = i2, i2.hooks.block = e), i2.async) return (async () => {
+        let c = i2.hooks ? await i2.hooks.preprocess(n) : n, u = await (i2.hooks ? await i2.hooks.provideLexer(e) : e ? _.lex : _.lexInline)(c, i2), x2 = i2.hooks ? await i2.hooks.processAllTokens(u) : u;
+        i2.walkTokens && await Promise.all(this.walkTokensWithExtensions(x2, i2.walkTokens, i2.extensions));
+        let f = await (i2.hooks ? await i2.hooks.provideParser(e) : e ? I.parse : I.parseInline)(x2, i2);
+        return i2.hooks ? await i2.hooks.postprocess(f) : f;
       })().catch(o);
-      let l = i.hooks;
+      let l = i2.hooks;
       try {
         l && (this.#e++, n = l.preprocess(n));
-        let p = (i.hooks ? i.hooks.provideLexer(e) : e ? _.lex : _.lexInline)(n, i);
-        i.hooks && (p = i.hooks.processAllTokens(p)), i.walkTokens && this.walkTokensWithExtensions(p, i.walkTokens, i.extensions);
-        let x = (i.hooks ? i.hooks.provideParser(e) : e ? I.parse : I.parseInline)(p, i);
-        return i.hooks && (x = i.hooks.postprocess(x)), x;
+        let p = (i2.hooks ? i2.hooks.provideLexer(e) : e ? _.lex : _.lexInline)(n, i2);
+        i2.hooks && (p = i2.hooks.processAllTokens(p)), i2.walkTokens && this.walkTokensWithExtensions(p, i2.walkTokens, i2.extensions);
+        let x2 = (i2.hooks ? i2.hooks.provideParser(e) : e ? I.parse : I.parseInline)(p, i2);
+        return i2.hooks && (x2 = i2.hooks.postprocess(x2)), x2;
       } catch (c) {
         return o(c);
       } finally {
@@ -2100,8 +2100,8 @@ var fe = class {
       let r = n instanceof Error ? n : new Error(String(n)), s = r.message + `
 Please report this to https://github.com/markedjs/marked.`;
       if (e) {
-        let i = "<p>An error occurred:</p><pre>" + S(s, true) + "</pre>";
-        return t ? Promise.resolve(i) : i;
+        let i2 = "<p>An error occurred:</p><pre>" + S(s, true) + "</pre>";
+        return t ? Promise.resolve(i2) : i2;
       }
       try {
         r.message = s;
@@ -2223,8 +2223,8 @@ function readingMinutes(words) {
 function slugifyHeading(text, used) {
   const base = String(text).replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/gi, "").trim().toLowerCase().replace(/[^\p{L}\p{N}\s\-_]/gu, "").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "section";
   let id = base;
-  let i = 2;
-  while (used.has(id)) id = `${base}-${i++}`;
+  let i2 = 2;
+  while (used.has(id)) id = `${base}-${i2++}`;
   used.add(id);
   return id;
 }
@@ -2388,21 +2388,21 @@ function normalize(s) {
   return String(s || "").replace(/\s+/g, " ").trim();
 }
 function decode(s) {
-  return s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_2, x) => {
-    if (x[0] === "#") {
-      const n = x[1].toLowerCase() === "x" ? parseInt(x.slice(2), 16) : parseInt(x.slice(1), 10);
+  return s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_2, x2) => {
+    if (x2[0] === "#") {
+      const n = x2[1].toLowerCase() === "x" ? parseInt(x2.slice(2), 16) : parseInt(x2.slice(1), 10);
       try {
         return String.fromCodePoint(n);
       } catch {
         return "";
       }
     }
-    return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }[x.toLowerCase()] || "";
+    return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }[x2.toLowerCase()] || "";
   });
 }
 function htmlText(html) {
   const safe = String(html || "").replace(/<(pre|code|script|style|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
-  return safe.split(/<[^>]*>/g).map((x) => normalize(decode(x))).filter(Boolean);
+  return safe.split(/<[^>]*>/g).map((x2) => normalize(decode(x2))).filter(Boolean);
 }
 function direction(text, target) {
   const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
@@ -2415,8 +2415,8 @@ async function publicTexts(env, scope, slug, homeLimit = 3) {
   const db = env.DB;
   const all = [];
   const add = (...v) => {
-    for (const x of v) {
-      const t = normalize(x);
+    for (const x2 of v) {
+      const t = normalize(x2);
       if (t) all.push(t);
     }
   };
@@ -2454,7 +2454,7 @@ async function publicTexts(env, scope, slug, homeLimit = 3) {
 }
 async function hash(text) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", enc2.encode(text)));
-  return Array.from(bytes, (x) => x.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes, (x2) => x2.toString(16).padStart(2, "0")).join("");
 }
 function splitText(source) {
   const pieces = [];
@@ -2473,8 +2473,8 @@ function splitText(source) {
 async function cachedPage(env, texts, target) {
   const entries = await Promise.all(texts.map(async (source) => ({ source, keys: source.length > 6e3 ? [] : await Promise.all(splitText(source).map((p) => hash(`v1:${MODEL}:${direction(source, target)}:${target}:${p}`))) })));
   const keys = [...new Set(entries.flatMap((e) => e.keys))], cache = /* @__PURE__ */ new Map();
-  for (let i = 0; i < keys.length; i += 80) {
-    const part = keys.slice(i, i + 80);
+  for (let i2 = 0; i2 < keys.length; i2 += 80) {
+    const part = keys.slice(i2, i2 + 80);
     const rows2 = await env.DB.prepare(`SELECT key,translated FROM translation_cache WHERE key IN (${part.map(() => "?").join(",")})`).bind(...part).all();
     for (const r of rows2.results || []) cache.set(r.key, r.translated);
   }
@@ -2490,7 +2490,7 @@ async function warmPublishedPost(env, slug) {
   if (!env.AI) return;
   for (const lang of ["en", "zh"]) {
     let offset = 0;
-    for (let i = 0; i < 63; i++) {
+    for (let i2 = 0; i2 < 63; i2++) {
       const params = new URLSearchParams({ scope: "post", slug, lang, offset: String(offset) });
       const result = await translatePublicPage(env, params);
       if (result.limited || result.next === null) break;
@@ -2635,13 +2635,13 @@ var fdeb = new u8([
 var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
 var freb = function(eb, start) {
   var b = new u16(31);
-  for (var i = 0; i < 31; ++i) {
-    b[i] = start += 1 << eb[i - 1];
+  for (var i2 = 0; i2 < 31; ++i2) {
+    b[i2] = start += 1 << eb[i2 - 1];
   }
   var r = new i32(b[30]);
-  for (var i = 1; i < 30; ++i) {
-    for (var j2 = b[i]; j2 < b[i + 1]; ++j2) {
-      r[j2] = j2 - b[i] << 5 | i;
+  for (var i2 = 1; i2 < 30; ++i2) {
+    for (var j2 = b[i2]; j2 < b[i2 + 1]; ++j2) {
+      r[j2] = j2 - b[i2] << 5 | i2;
     }
   }
   return { b, r };
@@ -2664,25 +2664,25 @@ var x;
 var i;
 var hMap = (function(cd, mb, r) {
   var s = cd.length;
-  var i = 0;
+  var i2 = 0;
   var l = new u16(mb);
-  for (; i < s; ++i) {
-    if (cd[i])
-      ++l[cd[i] - 1];
+  for (; i2 < s; ++i2) {
+    if (cd[i2])
+      ++l[cd[i2] - 1];
   }
   var le = new u16(mb);
-  for (i = 1; i < mb; ++i) {
-    le[i] = le[i - 1] + l[i - 1] << 1;
+  for (i2 = 1; i2 < mb; ++i2) {
+    le[i2] = le[i2 - 1] + l[i2 - 1] << 1;
   }
   var co;
   if (r) {
     co = new u16(1 << mb);
     var rvb = 15 - mb;
-    for (i = 0; i < s; ++i) {
-      if (cd[i]) {
-        var sv = i << 4 | cd[i];
-        var r_1 = mb - cd[i];
-        var v = le[cd[i] - 1]++ << r_1;
+    for (i2 = 0; i2 < s; ++i2) {
+      if (cd[i2]) {
+        var sv = i2 << 4 | cd[i2];
+        var r_1 = mb - cd[i2];
+        var v = le[cd[i2] - 1]++ << r_1;
         for (var m = v | (1 << r_1) - 1; v <= m; ++v) {
           co[rev[v] >> rvb] = sv;
         }
@@ -2690,9 +2690,9 @@ var hMap = (function(cd, mb, r) {
     }
   } else {
     co = new u16(s);
-    for (i = 0; i < s; ++i) {
-      if (cd[i]) {
-        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
+    for (i2 = 0; i2 < s; ++i2) {
+      if (cd[i2]) {
+        co[i2] = rev[le[cd[i2] - 1]++] >> 15 - cd[i2];
       }
     }
   }
@@ -2770,9 +2770,9 @@ var wbits16 = function(d, p, v) {
 };
 var hTree = function(d, mb) {
   var t = [];
-  for (var i = 0; i < d.length; ++i) {
-    if (d[i])
-      t.push({ s: i, f: d[i] });
+  for (var i2 = 0; i2 < d.length; ++i2) {
+    if (d[i2])
+      t.push({ s: i2, f: d[i2] });
   }
   var s = t.length;
   var t2 = t.slice();
@@ -2786,28 +2786,28 @@ var hTree = function(d, mb) {
     return a3.f - b.f;
   });
   t.push({ s: -1, f: 25001 });
-  var l = t[0], r = t[1], i0 = 0, i1 = 1, i2 = 2;
+  var l = t[0], r = t[1], i0 = 0, i1 = 1, i22 = 2;
   t[0] = { s: -1, f: l.f + r.f, l, r };
   while (i1 != s - 1) {
-    l = t[t[i0].f < t[i2].f ? i0++ : i2++];
-    r = t[i0 != i1 && t[i0].f < t[i2].f ? i0++ : i2++];
+    l = t[t[i0].f < t[i22].f ? i0++ : i22++];
+    r = t[i0 != i1 && t[i0].f < t[i22].f ? i0++ : i22++];
     t[i1++] = { s: -1, f: l.f + r.f, l, r };
   }
   var maxSym = t2[0].s;
-  for (var i = 1; i < s; ++i) {
-    if (t2[i].s > maxSym)
-      maxSym = t2[i].s;
+  for (var i2 = 1; i2 < s; ++i2) {
+    if (t2[i2].s > maxSym)
+      maxSym = t2[i2].s;
   }
   var tr = new u16(maxSym + 1);
   var mbt = ln2(t[i1 - 1], tr, 0);
   if (mbt > mb) {
-    var i = 0, dt2 = 0;
+    var i2 = 0, dt2 = 0;
     var lft = mbt - mb, cst = 1 << lft;
     t2.sort(function(a3, b) {
       return tr[b.s] - tr[a3.s] || a3.f - b.f;
     });
-    for (; i < s; ++i) {
-      var i2_1 = t2[i].s;
+    for (; i2 < s; ++i2) {
+      var i2_1 = t2[i2].s;
       if (tr[i2_1] > mb) {
         dt2 += cst - (1 << mbt - tr[i2_1]);
         tr[i2_1] = mb;
@@ -2816,14 +2816,14 @@ var hTree = function(d, mb) {
     }
     dt2 >>= lft;
     while (dt2 > 0) {
-      var i2_2 = t2[i].s;
+      var i2_2 = t2[i2].s;
       if (tr[i2_2] < mb)
         dt2 -= 1 << mb - tr[i2_2]++ - 1;
       else
-        ++i;
+        ++i2;
     }
-    for (; i >= 0 && dt2; --i) {
-      var i2_3 = t2[i].s;
+    for (; i2 >= 0 && dt2; --i2) {
+      var i2_3 = t2[i2].s;
       if (tr[i2_3] == mb) {
         --tr[i2_3];
         ++dt2;
@@ -2845,8 +2845,8 @@ var lc = function(c) {
   var w = function(v) {
     cl[cli++] = v;
   };
-  for (var i = 1; i <= s; ++i) {
-    if (c[i] == cln && i != s)
+  for (var i2 = 1; i2 <= s; ++i2) {
+    if (c[i2] == cln && i2 != s)
       ++cls;
     else {
       if (!cln && cls > 2) {
@@ -2866,15 +2866,15 @@ var lc = function(c) {
       while (cls--)
         w(cln);
       cls = 1;
-      cln = c[i];
+      cln = c[i2];
     }
   }
   return { c: cl.subarray(0, cli), n: s };
 };
 var clen = function(cf, cl) {
   var l = 0;
-  for (var i = 0; i < cl.length; ++i)
-    l += cf[i] * cl[i];
+  for (var i2 = 0; i2 < cl.length; ++i2)
+    l += cf[i2] * cl[i2];
   return l;
 };
 var wfblk = function(out, pos, dat) {
@@ -2884,8 +2884,8 @@ var wfblk = function(out, pos, dat) {
   out[o + 1] = s >> 8;
   out[o + 2] = out[o] ^ 255;
   out[o + 3] = out[o + 1] ^ 255;
-  for (var i = 0; i < s; ++i)
-    out[o + i + 4] = dat[i];
+  for (var i2 = 0; i2 < s; ++i2)
+    out[o + i2 + 4] = dat[i2];
   return (o + 4 + s) * 8;
 };
 var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
@@ -2896,10 +2896,10 @@ var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
   var _c = lc(dlt), lclt = _c.c, nlc = _c.n;
   var _d = lc(ddt), lcdt = _d.c, ndc = _d.n;
   var lcfreq = new u16(19);
-  for (var i = 0; i < lclt.length; ++i)
-    ++lcfreq[lclt[i] & 31];
-  for (var i = 0; i < lcdt.length; ++i)
-    ++lcfreq[lcdt[i] & 31];
+  for (var i2 = 0; i2 < lclt.length; ++i2)
+    ++lcfreq[lclt[i2] & 31];
+  for (var i2 = 0; i2 < lcdt.length; ++i2)
+    ++lcfreq[lcdt[i2] & 31];
   var _e2 = hTree(lcfreq, 7), lct = _e2.t, mlcb = _e2.l;
   var nlcc = 19;
   for (; nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
@@ -2918,24 +2918,24 @@ var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
     wbits(out, p + 5, ndc - 1);
     wbits(out, p + 10, nlcc - 4);
     p += 14;
-    for (var i = 0; i < nlcc; ++i)
-      wbits(out, p + 3 * i, lct[clim[i]]);
+    for (var i2 = 0; i2 < nlcc; ++i2)
+      wbits(out, p + 3 * i2, lct[clim[i2]]);
     p += 3 * nlcc;
     var lcts = [lclt, lcdt];
     for (var it2 = 0; it2 < 2; ++it2) {
       var clct = lcts[it2];
-      for (var i = 0; i < clct.length; ++i) {
-        var len = clct[i] & 31;
+      for (var i2 = 0; i2 < clct.length; ++i2) {
+        var len = clct[i2] & 31;
         wbits(out, p, llm[len]), p += lct[len];
         if (len > 15)
-          wbits(out, p, clct[i] >> 5 & 127), p += clct[i] >> 12;
+          wbits(out, p, clct[i2] >> 5 & 127), p += clct[i2] >> 12;
       }
     }
   } else {
     lm = flm, ll = flt, dm = fdm, dl = fdt;
   }
-  for (var i = 0; i < li; ++i) {
-    var sym = syms[i];
+  for (var i2 = 0; i2 < li; ++i2) {
+    var sym = syms[i2];
     if (sym > 255) {
       var len = sym >> 18 & 31;
       wbits16(out, p, lm[len + 257]), p += ll[len + 257];
@@ -2968,36 +2968,36 @@ var dflt = function(dat, lvl, plvl, pre, post, st2) {
     var msk_1 = (1 << plvl) - 1;
     var prev = st2.p || new u16(32768), head = st2.h || new u16(msk_1 + 1);
     var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
-    var hsh = function(i2) {
-      return (dat[i2] ^ dat[i2 + 1] << bs1_1 ^ dat[i2 + 2] << bs2_1) & msk_1;
+    var hsh = function(i3) {
+      return (dat[i3] ^ dat[i3 + 1] << bs1_1 ^ dat[i3 + 2] << bs2_1) & msk_1;
     };
     var syms = new i32(25e3);
     var lf = new u16(288), df = new u16(32);
-    var lc_1 = 0, eb = 0, i = st2.i || 0, li = 0, bs = wi;
-    for (; i + 2 < s; ++i) {
-      var hv = hsh(i);
-      var imod = i & 32767, pimod = head[hv];
+    var lc_1 = 0, eb = 0, i2 = st2.i || 0, li = 0, bs = wi;
+    for (; i2 + 2 < s; ++i2) {
+      var hv = hsh(i2);
+      var imod = i2 & 32767, pimod = head[hv];
       prev[imod] = pimod;
       head[hv] = imod;
-      if (wi <= i) {
-        var rem = s - i;
+      if (wi <= i2) {
+        var rem = s - i2;
         if ((lc_1 > 7e3 || li > 24576) && (rem > 423 || !lst)) {
-          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i - bs, pos);
-          li = lc_1 = eb = 0, bs = i;
+          pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i2 - bs, pos);
+          li = lc_1 = eb = 0, bs = i2;
           for (var j2 = 0; j2 < 286; ++j2)
             lf[j2] = 0;
           for (var j2 = 0; j2 < 30; ++j2)
             df[j2] = 0;
         }
         var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
-        if (rem > 2 && hv == hsh(i - dif)) {
+        if (rem > 2 && hv == hsh(i2 - dif)) {
           var maxn = Math.min(n, rem) - 1;
-          var maxd = Math.min(32767, i);
+          var maxd = Math.min(32767, i2);
           var ml = Math.min(258, rem);
           while (dif <= maxd && --ch_1 && imod != pimod) {
-            if (dat[i + l] == dat[i + l - dif]) {
+            if (dat[i2 + l] == dat[i2 + l - dif]) {
               var nl = 0;
-              for (; nl < ml && dat[i + nl] == dat[i + nl - dif]; ++nl)
+              for (; nl < ml && dat[i2 + nl] == dat[i2 + nl - dif]; ++nl)
                 ;
               if (nl > l) {
                 l = nl, d = dif;
@@ -3006,7 +3006,7 @@ var dflt = function(dat, lvl, plvl, pre, post, st2) {
                 var mmd = Math.min(dif, nl - 2);
                 var md = 0;
                 for (var j2 = 0; j2 < mmd; ++j2) {
-                  var ti = i - dif + j2 & 32767;
+                  var ti = i2 - dif + j2 & 32767;
                   var pti = prev[ti];
                   var cd = ti - pti & 32767;
                   if (cd > md)
@@ -3024,33 +3024,33 @@ var dflt = function(dat, lvl, plvl, pre, post, st2) {
           eb += fleb[lin] + fdeb[din];
           ++lf[257 + lin];
           ++df[din];
-          wi = i + l;
+          wi = i2 + l;
           ++lc_1;
         } else {
-          syms[li++] = dat[i];
-          ++lf[dat[i]];
+          syms[li++] = dat[i2];
+          ++lf[dat[i2]];
         }
       }
     }
-    for (i = Math.max(i, wi); i < s; ++i) {
-      syms[li++] = dat[i];
-      ++lf[dat[i]];
+    for (i2 = Math.max(i2, wi); i2 < s; ++i2) {
+      syms[li++] = dat[i2];
+      ++lf[dat[i2]];
     }
-    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i - bs, pos);
+    pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i2 - bs, pos);
     if (!lst) {
       st2.r = pos & 7 | w[pos / 8 | 0] << 3;
       pos -= 7;
-      st2.h = head, st2.p = prev, st2.i = i;
+      st2.h = head, st2.p = prev, st2.i = i2;
     }
   } else {
     var z = Math.max(s, wi + lst);
-    for (var i = wi; i < z; i += 65535) {
-      var e = i + 65535;
+    for (var i2 = wi; i2 < z; i2 += 65535) {
+      var e = i2 + 65535;
       if (e >= s) {
         w[pos / 8 | 0] = lst;
         e = s;
       }
-      pos = wfblk(w, pos + 1, dat.subarray(i, e));
+      pos = wfblk(w, pos + 1, dat.subarray(i2, e));
     }
     st2.i = s;
   }
@@ -3058,11 +3058,11 @@ var dflt = function(dat, lvl, plvl, pre, post, st2) {
 };
 var crct = /* @__PURE__ */ (function() {
   var t = new Int32Array(256);
-  for (var i = 0; i < 256; ++i) {
-    var c = i, k = 9;
+  for (var i2 = 0; i2 < 256; ++i2) {
+    var c = i2, k = 9;
     while (--k)
       c = (c & 1 && -306674912) ^ c >>> 1;
-    t[i] = c;
+    t[i2] = c;
   }
   return t;
 })();
@@ -3071,8 +3071,8 @@ var crc = function() {
   return {
     p: function(d) {
       var cr = c;
-      for (var i = 0; i < d.length; ++i)
-        cr = crct[cr & 255 ^ d[i]] ^ cr >>> 8;
+      for (var i2 = 0; i2 < d.length; ++i2)
+        cr = crct[cr & 255 ^ d[i2]] ^ cr >>> 8;
       c = cr;
     },
     d: function() {
@@ -3137,8 +3137,8 @@ try {
 function strToU8(str, latin1) {
   if (latin1) {
     var ar_1 = new u8(str.length);
-    for (var i = 0; i < str.length; ++i)
-      ar_1[i] = str.charCodeAt(i);
+    for (var i2 = 0; i2 < str.length; ++i2)
+      ar_1[i2] = str.charCodeAt(i2);
     return ar_1;
   }
   if (te)
@@ -3149,19 +3149,19 @@ function strToU8(str, latin1) {
   var w = function(v) {
     ar[ai++] = v;
   };
-  for (var i = 0; i < l; ++i) {
+  for (var i2 = 0; i2 < l; ++i2) {
     if (ai + 5 > ar.length) {
-      var n = new u8(ai + 8 + (l - i << 1));
+      var n = new u8(ai + 8 + (l - i2 << 1));
       n.set(ar);
       ar = n;
     }
-    var c = str.charCodeAt(i);
+    var c = str.charCodeAt(i2);
     if (c < 128 || latin1)
       w(c);
     else if (c < 2048)
       w(192 | c >> 6), w(128 | c & 63);
     else if (c > 55295 && c < 57344)
-      c = 65536 + ((c & 1023) << 10) | str.charCodeAt(++i) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+      c = 65536 + ((c & 1023) << 10) | str.charCodeAt(++i2) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
     else
       w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
   }
@@ -3292,8 +3292,8 @@ function zipSync(data, opts) {
     o += linc;
   }
   var out = new u8(tot + zfl(files.length, o)), oe2 = o, cdl = tot - o;
-  for (var i = 0; i < files.length; ++i) {
-    var f = files[i];
+  for (var i2 = 0; i2 < files.length; ++i2) {
+    var f = files[i2];
     out.set(f.c, wzh(out, f.o, f, f.f, f.u, f.c.length, -1));
     o = wzh(out, o, f, f.f, f.u, f.c.length, f.o, f.m);
   }
@@ -3307,7 +3307,7 @@ var uuid = /^[0-9a-f-]{36}$/;
 function base64(bytes) {
   let out = "";
   const a3 = new Uint8Array(bytes);
-  for (let i = 0; i < a3.length; i += 8192) out += String.fromCharCode(...a3.subarray(i, i + 8192));
+  for (let i2 = 0; i2 < a3.length; i2 += 8192) out += String.fromCharCode(...a3.subarray(i2, i2 + 8192));
   return btoa(out);
 }
 function unbase64(s) {
@@ -3348,9 +3348,9 @@ async function exportData(env, format) {
       mediaPaths.set(m.id, path);
       files[path] = new Uint8Array(m.data);
     }
-    for (let i = 0; i < posts.length; i++) {
-      const p = posts[i];
-      const safe = (x) => JSON.stringify(String(x ?? "").replace(/[\r\n]+/g, " "));
+    for (let i2 = 0; i2 < posts.length; i2++) {
+      const p = posts[i2];
+      const safe = (x2) => JSON.stringify(String(x2 ?? "").replace(/[\r\n]+/g, " "));
       let body = p.content_md.replace(/\/media\/([0-9a-f-]{36})/g, (all, id) => mediaPaths.has(id) ? "../" + mediaPaths.get(id) : all);
       let meta2 = `---
 title: ${safe(p.title)}
@@ -3363,10 +3363,10 @@ cover: ${safe((p.cover || "").replace(/\/media\/([0-9a-f-]{36})/g, (all, id) => 
 ---
 
 `;
-      files[`posts/${String(i + 1).padStart(5, "0")}-${p.slug.replace(/[^\p{L}\p{N}_.-]/gu, "_")}.md`] = strToU8(meta2 + body);
+      files[`posts/${String(i2 + 1).padStart(5, "0")}-${p.slug.replace(/[^\p{L}\p{N}_.-]/gu, "_")}.md`] = strToU8(meta2 + body);
     }
     files["README.txt"] = strToU8("Markdown files in posts/, uploaded images in media/. External images remain URLs. Includes drafts. ZIP is intended for portability, not lossless restore; use the backup ZIP to restore.");
-    if (Object.values(files).reduce((n, x) => n + x.length, 0) > MAX) throw Error("\u5BFC\u51FA\u8D85\u8FC7 40 MB\uFF0C\u8BF7\u4F7F\u7528 D1 \u6570\u636E\u5E93\u5907\u4EFD\u3002");
+    if (Object.values(files).reduce((n, x2) => n + x2.length, 0) > MAX) throw Error("\u5BFC\u51FA\u8D85\u8FC7 40 MB\uFF0C\u8BF7\u4F7F\u7528 D1 \u6570\u636E\u5E93\u5907\u4EFD\u3002");
   } else throw Error("\u672A\u77E5\u5BFC\u51FA\u683C\u5F0F");
   return response(zipSync(files, { level: 0 }), `chat-blog-${format}.zip`);
 }
@@ -3390,7 +3390,7 @@ async function restoreData(env, file) {
     if (old && (old.type !== m.type || base64(old.data) !== m.data)) throw Error("\u56FE\u7247 ID \u51B2\u7A81\uFF0C\u672A\u5199\u5165\u4EFB\u4F55\u6570\u636E");
     if (!old) statements.push(db.prepare("INSERT INTO media(id,type,data) VALUES(?,?,?)").bind(m.id, m.type, Array.from(bytes)));
   }
-  const existing = new Set((await db.prepare("SELECT slug FROM posts").all()).results.map((x) => x.slug));
+  const existing = new Set((await db.prepare("SELECT slug FROM posts").all()).results.map((x2) => x2.slug));
   let inserted = 0, skipped = 0;
   seen.clear();
   for (const p of data.posts) {
@@ -3406,7 +3406,7 @@ async function restoreData(env, file) {
       continue;
     }
     inserted++;
-    statements.push(db.prepare(`INSERT INTO posts (${fields.join(",")}) VALUES (${fields.map(() => "?").join(",")})`).bind(...fields.map((x) => p[x])));
+    statements.push(db.prepare(`INSERT INTO posts (${fields.join(",")}) VALUES (${fields.map(() => "?").join(",")})`).bind(...fields.map((x2) => p[x2])));
   }
   for (const t of data.translations) {
     if (!t || !/^[a-f0-9]{64}$/.test(t.key) || typeof t.translated !== "string" || t.translated.length > 1400 || !Number.isSafeInteger(t.created_ms)) throw Error("\u8BD1\u6587\u7F13\u5B58\u65E0\u6548");
@@ -3468,7 +3468,7 @@ function faviconCandidates(html, current, original) {
     }
   }
   candidates.sort((a3, b) => b.score - a3.score);
-  const ordered = [...new Set(candidates.map((x) => x.url))].filter((x) => x !== fallback).slice(0, 5);
+  const ordered = [...new Set(candidates.map((x2) => x2.url))].filter((x2) => x2 !== fallback).slice(0, 5);
   return [...ordered, fallback];
 }
 
@@ -3532,7 +3532,7 @@ async function handleApi({ request, env, waitUntil }) {
       }
       if (!verified.success || verified.hostname !== url.hostname) return fail("\u9A8C\u8BC1\u672A\u901A\u8FC7\uFF0C\u8BF7\u91CD\u65B0\u9A8C\u8BC1\u3002", 403);
       const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const hash2 = Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("guestbook:" + ip)))).map((x) => x.toString(16).padStart(2, "0")).join("");
+      const hash2 = Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("guestbook:" + ip)))).map((x2) => x2.toString(16).padStart(2, "0")).join("");
       try {
         await env.DB.prepare("INSERT INTO guest_messages(id,name,body,created_ms,ip_hash) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(), name, text, Date.now(), hash2).run();
       } catch (e) {
@@ -3685,7 +3685,7 @@ async function handleApi({ request, env, waitUntil }) {
     }
     if (seg[0] === "posts-bulk-delete" && method === "POST") {
       const b = await request.json().catch(() => ({}));
-      if (!Array.isArray(b.slugs) || !b.slugs.length || b.slugs.length > 100 || b.slugs.some((x) => typeof x !== "string" || x.length > 200)) return fail("\u8BF7\u9009\u62E9 1 \u81F3 100 \u7BC7\u6587\u7AE0");
+      if (!Array.isArray(b.slugs) || !b.slugs.length || b.slugs.length > 100 || b.slugs.some((x2) => typeof x2 !== "string" || x2.length > 200)) return fail("\u8BF7\u9009\u62E9 1 \u81F3 100 \u7BC7\u6587\u7AE0");
       const slugs = [...new Set(b.slugs)];
       const result = await env.DB.prepare(`DELETE FROM posts WHERE slug IN (${slugs.map(() => "?").join(",")})`).bind(...slugs).run();
       return json({ deleted: result.meta.changes || 0 });
@@ -3784,15 +3784,15 @@ async function handleApi({ request, env, waitUntil }) {
         normalized.push([name, u.href, item.description.trim(), item.category.trim()]);
       }
       const existing = await env.DB.prepare("SELECT url FROM links").all();
-      const urls = new Set((existing.results || []).map((x) => {
+      const urls = new Set((existing.results || []).map((x2) => {
         try {
-          return new URL(x.url).href;
+          return new URL(x2.url).href;
         } catch {
-          return x.url;
+          return x2.url;
         }
       }));
-      const fresh = normalized.filter((x) => !urls.has(x[1]));
-      if (fresh.length) await env.DB.batch(fresh.map((x) => env.DB.prepare("INSERT INTO links (name,url,description,icon,category,sort,created_at) VALUES (?,?,?,?,?,?,?)").bind(x[0], x[1], x[2], "", x[3], 0, (/* @__PURE__ */ new Date()).toISOString())));
+      const fresh = normalized.filter((x2) => !urls.has(x2[1]));
+      if (fresh.length) await env.DB.batch(fresh.map((x2) => env.DB.prepare("INSERT INTO links (name,url,description,icon,category,sort,created_at) VALUES (?,?,?,?,?,?,?)").bind(x2[0], x2[1], x2[2], "", x2[3], 0, (/* @__PURE__ */ new Date()).toISOString())));
       return json({ added: fresh.length, skipped: normalized.length - fresh.length });
     }
     if (seg[0] === "links" && seg.length === 1 && method === "GET") {
@@ -3937,7 +3937,7 @@ async function resolveLinkIcon(env, id) {
   }
   const original = safeWebsite(raw);
   if (!original) return json({ icon: "" });
-  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(original.href)))).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(original.href)))).map((x2) => x2.toString(16).padStart(2, "0")).join("");
   const cache = globalThis.caches?.default;
   const cacheKey = new Request(`https://icon-cache.invalid/v2/${id}/${digest}`);
   if (cache) {
@@ -3947,7 +3947,7 @@ async function resolveLinkIcon(env, id) {
   let icons = [`${original.origin}/favicon.ico`];
   try {
     let current = original;
-    for (let i = 0; i < 3; i++) {
+    for (let i2 = 0; i2 < 3; i2++) {
       const res = await fetch(current.href, { redirect: "manual", signal: AbortSignal.timeout(4e3), headers: { "accept": "text/html" } });
       if (res.status >= 300 && res.status < 400) {
         const next = safeWebsite(new URL(res.headers.get("location") || "", current).href);
