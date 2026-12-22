@@ -16,5 +16,5 @@ for(const zip of archives){
   const css=new TextDecoder().decode(source['theme.css']);
   assert.ok(css.length>1200,`${zip}: theme is too small to provide a meaningful layout`);
 }
-for(const path of ['public/_worker.js','public/index.html','public/licenses/marked-LICENSE.md','README.md','README.en.md'])assert.ok((await readFile(path)).length>0,path);
+for(const path of ['public/_worker.js','public/index.html','public/licenses/marked-LICENSE.md','README.md','README.zh-CN.md'])assert.ok((await readFile(path)).length>0,path);
 console.log('Project and 10 bundled theme packages checked.');
