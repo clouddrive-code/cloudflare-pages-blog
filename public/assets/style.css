@@ -268,6 +268,10 @@ main { flex: 1 0 auto; }
   margin: 0; font-size: 14px; color: var(--muted); line-height: 1.65;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
+.post-summary {
+  margin: 16px 0 0; padding: 14px 18px; font-size: 15px; line-height: 1.75; color: var(--muted);
+  border-left: 3px solid var(--accent, #22d3ee); background: var(--surface, rgba(127,127,127,.08)); border-radius: 0 12px 12px 0;
+}
 .post-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
 .post-meta .sep { opacity: 0.4; }
 .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }

@@ -94,6 +94,7 @@
         <span>${post.words} 字</span>
         ${post.views ? `<span class="sep">·</span><span>${post.views} 次浏览</span>` : ''}
       </div>
+      ${post.summary ? `<p class="post-summary">${esc(post.summary)}</p>` : ''}
       <div class="post-tags" style="margin-top:14px">
         ${(post.tags || []).map((t) => `<a class="tag" href="/blog?tag=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}
       </div>`;
