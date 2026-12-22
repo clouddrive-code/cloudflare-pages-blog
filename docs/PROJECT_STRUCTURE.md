@@ -22,11 +22,12 @@
 │   ├── auth.js                  # 管理员会话签名与校验
 │   ├── db.js                    # D1 数据访问与建表
 │   ├── markdown.js              # Markdown 渲染
-│   ├── importer.js              # ZIP / Markdown 导入
+│   ├── importer.js              # ZIP / WordPress WXR / Hexo·Markdown 一键导入
 │   ├── backup.js                # 备份导出与恢复
 │   ├── media.js                 # 图片存储（D1 / R2 / GitHub）
 │   ├── themes.js                # 主题安装与启用
 │   ├── translation.js           # Workers AI 自动翻译与缓存
+│   ├── summary.js               # Workers AI 文章摘要（无绑定回退截取）
 │   ├── seo.js                   # SEO 页面、结构化数据
 │   ├── favicon.js               # 导航站点图标解析
 │   └── zip.js                   # ZIP 读写工具
