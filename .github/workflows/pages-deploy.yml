@@ -4,9 +4,6 @@
 name: Deploy to Cloudflare Pages (optional)
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - '**'
 permissions:
   contents: read
 concurrency:
