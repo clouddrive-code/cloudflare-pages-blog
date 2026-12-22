@@ -58,12 +58,12 @@
         <div class="panel-head">
           <div>
             <h1>文章</h1>
-            <p class="muted">拖一个 zip 压缩包进来，自动解析 markdown 与图片。相同 slug 会覆盖已有文章。</p>
+            <p class="muted">支持一键导入：ZIP（Markdown+图片）、WordPress 导出的 XML、Hexo / Markdown 文件（可多选）。相同 slug 会覆盖已有文章。</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-sm" id="btn-new">＋ 新建文章</button>
-            <button class="btn btn-sm btn-primary" id="btn-pick-zip">↑ 导入 ZIP</button>
-            <input type="file" id="zip-input" accept=".zip" hidden />
+            <button class="btn btn-sm btn-primary" id="btn-pick-zip">↑ 一键导入</button>
+            <input type="file" id="zip-input" accept=".zip,.xml,.md,.markdown" multiple hidden />
           </div>
         </div>
 
@@ -257,7 +257,13 @@ summary: 一次性讲清楚 Pages + D1
         <label>Slug（网址里的名字，留空自动生成）<input class="input" id="ed-slug" placeholder="my-first-post" /></label>
         <label>标签（逗号分隔）<input class="input" id="ed-tags" placeholder="教程, Cloudflare" /></label>
       </div>
-      <label style="display:block;margin-top:12px">摘要（留空自动截取正文）<textarea class="input" id="ed-summary" rows="2"></textarea></label>
+      <label style="display:block;margin-top:12px">摘要（留空自动生成）<textarea class="input" id="ed-summary" rows="2"></textarea></label>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:6px;flex-wrap:wrap">
+        <button class="btn btn-sm" type="button" id="ed-ai-summary">✨ AI 生成摘要</button>
+        <label class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="ed-auto-summary" checked /> 摘要留空时，发布自动用 AI 生成（无 AI 绑定则截取正文）
+        </label>
+      </div>
       <label style="display:block;margin-top:12px">封面图地址<input class="input" id="ed-cover" placeholder="https://… 或 /media/…" /></label>
       <div class="editor-toolbar">
         <button class="btn btn-sm" id="ed-upload">上传图片</button>

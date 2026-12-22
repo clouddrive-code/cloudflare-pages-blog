@@ -236,7 +236,7 @@
   /* ---------- ZIP 导入 ---------- */
   $('btn-pick-zip').onclick = () => $('zip-input').click();
   $('zip-input').onchange = (e) => {
-    if (e.target.files[0]) uploadZip(e.target.files[0]);
+    if (e.target.files.length) uploadImport([...e.target.files]);
     e.target.value = '';
   };
   const dz = $('dropzone');
@@ -249,18 +249,19 @@
   );
   dz.addEventListener('drop', (e) => {
     const file = e.dataTransfer.files[0];
-    if (file) uploadZip(file);
+    if (file) uploadImport([file]);
   });
 
-  async function uploadZip(file) {
-    if (!/\.zip$/i.test(file.name)) return window.Blog.toast('请上传 .zip 压缩包', 'err');
-    setLoading(true, `正在解析 ${file.name}…`);
+  async function uploadImport(files) {
+    const ok = files.every((f) => /\.(zip|xml|md|markdown)$/i.test(f.name));
+    if (!ok) return window.Blog.toast('请上传 .zip、WordPress .xml 或 .md 文件', 'err');
+    setLoading(true, `正在导入 ${files.length} 个文件…`);
     try {
       const fd = new FormData();
-      fd.append('file', file);
+      files.forEach((f) => fd.append('file', f));
       const res = await api('/import', { method: 'POST', body: fd });
       const titles = res.imported.map((p) => p.title).join('、');
-      window.Blog.toast(`导入成功：${res.imported.length} 篇（${titles}），${res.images} 张图片`);
+      window.Blog.toast(`导入成功：${res.imported.length} 篇（${titles}）${res.skipped?.length ? `，跳过 ${res.skipped.length} 篇` : ''}${res.images ? `，${res.images} 张图片` : ''}`);
       await loadPosts();
     } catch (err) {
       window.Blog.toast(`导入失败：${err.message}`, 'err');
@@ -355,6 +356,7 @@
       cover: $('ed-cover').value.trim(),
       markdown: $('ed-markdown').value,
       draft: $('ed-draft').checked,
+      autoSummary: $('ed-auto-summary').checked,
     };
     if (!payload.title) return window.Blog.toast('标题不能为空', 'err');
     try {
@@ -365,6 +367,18 @@
     } catch (err) {
       window.Blog.toast(err.message, 'err');
     }
+  };
+
+  $('ed-ai-summary').onclick = async () => {
+    const markdown = $('ed-markdown').value;
+    if (!markdown.trim()) return window.Blog.toast('先写点正文再生成摘要', 'err');
+    const btn = $('ed-ai-summary'); btn.disabled = true; btn.textContent = '生成中…';
+    try {
+      const res = await api('/ai-summary', { method: 'POST', body: JSON.stringify({ title: $('ed-title').value.trim(), markdown }) });
+      $('ed-summary').value = res.summary || '';
+      window.Blog.toast(res.source === 'ai' ? 'AI 摘要已生成' : '未配置 AI 绑定，已用正文截取生成摘要');
+    } catch (err) { window.Blog.toast(err.message, 'err'); }
+    finally { btn.disabled = false; btn.textContent = '✨ AI 生成摘要'; }
   };
 
   $('ed-delete').onclick = async () => {
